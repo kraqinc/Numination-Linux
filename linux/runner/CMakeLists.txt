@@ -23,5 +23,10 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "APPLICATION_ID=\"${APPLICATIO
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 
+# my_application.cc includes the generated registrant as
+# "flutter/generated_plugin_registrant.h". Add linux/ to the include search
+# path so the include resolves in clean CI checkouts as well as local builds.
+target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
+
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
