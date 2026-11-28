@@ -1,0 +1,126 @@
+name: Numination Windows and iOS
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows desktop bundle
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Create CI environment
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_AUTH_GOOGLE_CLIENT_ID: ${{ secrets.SUPABASE_AUTH_GOOGLE_CLIENT_ID }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+        shell: pwsh
+        run: |
+          @"
+          SUPABASE_URL=$env:SUPABASE_URL
+          SUPABASE_PUBLISHABLE_KEY=$env:SUPABASE_PUBLISHABLE_KEY
+          SUPABASE_AUTH_GOOGLE_CLIENT_ID=$env:SUPABASE_AUTH_GOOGLE_CLIENT_ID
+          API_BASE_URL=$env:API_BASE_URL
+          SUPABASE_AUTH_REDIRECT_URL=numination://auth
+          "@ | Set-Content -Path .env -Encoding utf8
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build Windows
+        run: flutter build windows --release
+
+      - name: Package Windows bundle
+        shell: pwsh
+        run: |
+          $bundle = 'build/windows/x64/runner/Release'
+          if (!(Test-Path "$bundle/numination.exe")) {
+            throw 'No se encontró numination.exe después de la compilación.'
+          }
+          $package = 'build/windows/package'
+          New-Item -ItemType Directory -Force -Path $package | Out-Null
+          Compress-Archive -Path "$bundle/*" -DestinationPath "$package/Numination-Windows.zip" -Force
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Numination-windows-unsigned
+          path: build/windows/package/Numination-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  ios:
+    name: iOS unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Create CI environment
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_AUTH_GOOGLE_CLIENT_ID: ${{ secrets.SUPABASE_AUTH_GOOGLE_CLIENT_ID }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cat > .env <<ENV
+          SUPABASE_URL=$SUPABASE_URL
+          SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY
+          SUPABASE_AUTH_GOOGLE_CLIENT_ID=$SUPABASE_AUTH_GOOGLE_CLIENT_ID
+          API_BASE_URL=$API_BASE_URL
+          SUPABASE_AUTH_REDIRECT_URL=numination://auth
+          ENV
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build iOS without signing
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP='build/ios/iphoneos/Runner.app'
+          OUTPUT='build/ios/ipa'
+          test -d "$APP"
+          rm -rf "$OUTPUT"
+          mkdir -p "$OUTPUT/Payload"
+          /usr/bin/ditto "$APP" "$OUTPUT/Payload/Runner.app"
+          (
+            cd "$OUTPUT"
+            /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload Numination-unsigned.ipa
+          )
+          test -s "$OUTPUT/Numination-unsigned.ipa"
+          unzip -t "$OUTPUT/Numination-unsigned.ipa"
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Numination-ios-unsigned
+          path: build/ios/ipa/Numination-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
