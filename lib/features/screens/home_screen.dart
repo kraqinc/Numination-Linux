@@ -2341,7 +2341,7 @@ class _TopBar extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: Icon(
-                  LucideIcons.menu,
+                  LucideIcons.panelLeft,
                   color: palette.textPrimary.withValues(alpha: 0.88),
                   size: 26,
                 ),
@@ -3397,6 +3397,8 @@ class _BottomInputBar extends ConsumerWidget {
                     final hasComposerContent =
                         editingValue.text.trim().isNotEmpty ||
                         pendingAttachments.isNotEmpty;
+                    final idleVoiceButton =
+                        !hasComposerContent && !isSending && !isListening;
                     return Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -3465,7 +3467,7 @@ class _BottomInputBar extends ConsumerWidget {
                                   focusNode: focusNode,
                                   enabled: !isSending,
                                   minLines: 1,
-                                  maxLines: 5,
+                                  maxLines: 4,
                                   keyboardType: TextInputType.multiline,
                                   textInputAction: TextInputAction.send,
                                   onSubmitted: (_) {
@@ -3483,6 +3485,8 @@ class _BottomInputBar extends ConsumerWidget {
                                   decoration: InputDecoration(
                                     hintText: hintText,
                                     hintMaxLines: 2,
+                                    filled: false,
+                                    fillColor: Colors.transparent,
                                     hintStyle: TextStyle(
                                       color: palette.textSecondary.withValues(
                                         alpha: 0.76,
@@ -3521,13 +3525,21 @@ class _BottomInputBar extends ConsumerWidget {
                                 fixedSize: const Size(44, 44),
                                 padding: EdgeInsets.zero,
                                 shape: const CircleBorder(),
-                                backgroundColor: isListening
-                                    ? const Color(0xFFE05252)
-                                    : palette.accent,
-                                foregroundColor:
-                                    palette.accent.computeLuminance() > 0.42
-                                    ? const Color(0xFF101820)
-                                    : Colors.white,
+                                backgroundColor: idleVoiceButton
+                                    ? palette.surface
+                                    : isListening
+                                        ? const Color(0xFFE05252)
+                                        : palette.accent,
+                                side: BorderSide(
+                                  color: idleVoiceButton
+                                      ? palette.border
+                                      : Colors.transparent,
+                                ),
+                                foregroundColor: idleVoiceButton
+                                    ? palette.textPrimary
+                                    : palette.accent.computeLuminance() > 0.42
+                                        ? const Color(0xFF101820)
+                                        : Colors.white,
                               ),
                               onPressed: isSending
                                   ? onCancel
@@ -3552,13 +3564,13 @@ class _BottomInputBar extends ConsumerWidget {
                                       ? LucideIcons.square
                                       : hasComposerContent
                                       ? LucideIcons.arrowUp
-                                      : Icons.graphic_eq_rounded,
+                                      : LucideIcons.audioLines,
                                   key: ValueKey((
                                     isSending,
                                     isListening,
                                     hasComposerContent,
                                   )),
-                                  size: 21,
+                                  size: 20,
                                 ),
                               ),
                             ),

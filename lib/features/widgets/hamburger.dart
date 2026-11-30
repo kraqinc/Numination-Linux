@@ -597,8 +597,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               ),
               const SizedBox(height: 8),
               _DrawerItem(
-                icon: LucideIcons.code2,
-                label: 'Coder',
+                icon: LucideIcons.folder,
+                label: english ? 'Projects' : 'Proyectos',
                 color: palette.textPrimary,
                 onTap: () {
                   if (!widget.desktopSidebar) Navigator.of(context).pop();
