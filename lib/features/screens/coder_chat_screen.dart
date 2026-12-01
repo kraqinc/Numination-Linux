@@ -724,7 +724,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         throw const ApiRequestCancelled();
       }
 
-      final response = await ApiClient.postCancelable('/ai/coder', {
+      final response = await ApiClient.postQueuedCancelable('/ai/coder/queue', {
         'prompt': prompt,
         'projectId': widget.projectId,
         'chatId': _chatId,
@@ -1368,7 +1368,9 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   }
 
   void _previewFile(FileItem file) {
-    if (MediaQuery.sizeOf(context).width >= 1100) {
+    if ((MediaQuery.sizeOf(context).width >= 1100 &&
+        !Platform.isWindows &&
+        !Platform.isLinux)) {
       if (!file.isDirectory) setState(() => _desktopSelectedFile = file);
       return;
     }
@@ -1665,7 +1667,9 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
           leading: const Icon(LucideIcons.fileCode2, size: 20),
           title: Text(file.path),
           onTap: () {
-            if (MediaQuery.sizeOf(context).width < 1100) {
+            if ((MediaQuery.sizeOf(context).width < 1100 ||
+                Platform.isWindows ||
+                Platform.isLinux)) {
               Navigator.pop(context);
             }
             _previewFile(file);
@@ -1711,7 +1715,9 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                 leading: const Icon(LucideIcons.fileCode2, size: 18),
                 title: Text(relative),
                 onTap: () {
-                  if (MediaQuery.sizeOf(context).width < 1100) {
+                  if ((MediaQuery.sizeOf(context).width < 1100 ||
+                      Platform.isWindows ||
+                      Platform.isLinux)) {
                     Navigator.pop(context);
                   }
                   _previewFile(file);
@@ -2015,7 +2021,9 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   Widget build(BuildContext context) {
     final palette = ref.watch(appPaletteProvider);
     final previewState = ref.watch(coderPreviewProvider(widget.projectId));
-    final desktop = MediaQuery.sizeOf(context).width >= 1100;
+    final desktop = (MediaQuery.sizeOf(context).width >= 1100 &&
+        !Platform.isWindows &&
+        !Platform.isLinux);
     final workHome = _messages.isEmpty && !_loadingMessages;
     final mobileWorkHome = workHome && !desktop;
 
@@ -2153,7 +2161,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
               : IconButton(
                   tooltip: AppLocale.t('menu'),
                   onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                  icon: const Icon(LucideIcons.menu),
+                  icon: const Icon(LucideIcons.panelLeft),
                 ),
           title: mobileWorkHome
               ? Container(
@@ -2801,7 +2809,9 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   );
 
   Widget _buildWorkHome(AppPalette palette) {
-    final desktop = MediaQuery.sizeOf(context).width >= 1100;
+    final desktop = (MediaQuery.sizeOf(context).width >= 1100 &&
+        !Platform.isWindows &&
+        !Platform.isLinux);
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),

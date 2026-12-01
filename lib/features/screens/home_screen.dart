@@ -1404,7 +1404,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
       _scrollToBottom();
 
-      await for (final event in ApiClient.postSse('/ai/chat/stream', {
+      await for (final event in ApiClient.postQueuedSse('/ai/chat/queue', {
         'prompt': effectivePrompt,
         'mode': _modeId,
         'chatId': chatId,
@@ -1833,7 +1833,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final palette = ref.watch(appPaletteProvider);
-    final isMobile = MediaQuery.sizeOf(context).width < 700;
+    final isMobile = Platform.isWindows || Platform.isLinux ||
+        MediaQuery.sizeOf(context).width < 700;
     final english = AppErrorMessages.isEnglish;
     final email = auth is AuthAuthenticated ? auth.email : '';
 
@@ -2249,7 +2250,9 @@ class _TopBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = ref.watch(appPaletteProvider);
-    final desktop = MediaQuery.sizeOf(context).width >= 1100;
+    final desktop = MediaQuery.sizeOf(context).width >= 1100 &&
+        !Platform.isWindows &&
+        !Platform.isLinux;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
@@ -2346,17 +2349,17 @@ class _TopBar extends ConsumerWidget {
             IconButton(tooltip: context.l10n.searchChats, visualDensity: VisualDensity.compact, onPressed: onSearchTap, icon: Icon(LucideIcons.search, color: palette.textSecondary, size: 21)),
             IconButton(tooltip: 'Nuevo chat', visualDensity: VisualDensity.compact, onPressed: onNewChatTap, icon: Icon(LucideIcons.squarePen, color: palette.textSecondary, size: 20)),
             IconButton(tooltip: 'Notificaciones', visualDensity: VisualDensity.compact, onPressed: onNotificationsTap, icon: Icon(LucideIcons.bell, color: palette.textSecondary, size: 20)),
+            IconButton(tooltip: 'Ghost Chat', visualDensity: VisualDensity.compact, onPressed: onGhostTap, icon: Icon(LucideIcons.hatGlasses, color: palette.textSecondary, size: 20)),
           ],
           if (desktop) GestureDetector(
             onTap: onGhostTap,
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Image.asset(
-                'assets/images/ghost.png',
-                width: 24,
-                height: 24,
+              child: Icon(
+                LucideIcons.hatGlasses,
                 color: palette.textPrimary.withValues(alpha: 0.8),
+                size: 24,
               ),
             ),
           ),
