@@ -1,6 +1,10 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class Env {
+  // Publishable keys are intended for client apps; access remains governed by RLS.
+  static const _defaultSupabasePublishableKey =
+      'sb_publishable_mrKTw0QGiuikjTb6SY0Hgg_Nak0QLk7';
+
   static String _val(String key, String fallback) {
     final v = dotenv.env[key];
     if (v == null || v.trim().isEmpty) return fallback;
@@ -10,8 +14,10 @@ class Env {
   static String get supabaseUrl =>
       _val('SUPABASE_URL', 'https://whxqciwphwgzcshejpty.supabase.co');
 
-  static String get supabasePublishableKey =>
-      _val('SUPABASE_PUBLISHABLE_KEY', _val('SUPABASE_ANON_KEY', ''));
+  static String get supabasePublishableKey => _val(
+    'SUPABASE_PUBLISHABLE_KEY',
+    _val('SUPABASE_ANON_KEY', _defaultSupabasePublishableKey),
+  );
 
   static String get googleClientId =>
       _val('SUPABASE_AUTH_GOOGLE_CLIENT_ID', '');
