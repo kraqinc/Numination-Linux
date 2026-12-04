@@ -13,6 +13,7 @@ import '../../core/models.dart' show AiModeConfig, ChatSession, Project;
 import '../../core/theme_controller.dart';
 import '../screens/artifacts_screen.dart';
 import '../screens/connectors_screen.dart';
+import '../screens/custom_strings.dart';
 import '../screens/credits_hub_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/notification_screen.dart';
@@ -56,6 +57,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   bool _isLoading = true;
   List<ChatSession> _chats = [];
   String? _resolvedAvatarUrl;
+  String? _resolvedDisplayName;
   int? _creditBalance;
   bool _creditsLoading = true;
 
@@ -162,6 +164,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   Future<void> _loadProfile() async {
     String? avatarUrl;
+    String? displayName;
 
     try {
       final response = await ApiClient.get('/auth/me');
@@ -170,6 +173,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
       if (user is Map) {
         avatarUrl = user['avatarUrl']?.toString();
+        displayName = user['displayName']?.toString();
       }
     } catch (_) {}
 
@@ -180,11 +184,15 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
         metadata['avatarUrl']?.toString() ?? metadata['avatar_url']?.toString();
 
     avatarUrl ??= widget.avatarUrl;
+    displayName ??= metadata['full_name']?.toString();
+    displayName ??= metadata['name']?.toString();
+    if (displayName != null && displayName.trim().isEmpty) displayName = null;
 
     if (!mounted) return;
 
     setState(() {
       _resolvedAvatarUrl = avatarUrl;
+      _resolvedDisplayName = displayName;
     });
   }
 
@@ -501,9 +509,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   Widget build(BuildContext context) {
     final palette = ref.watch(appPaletteProvider);
     final english = AppErrorMessages.isEnglish;
-    final username = widget.email.isNotEmpty
-        ? widget.email.split('@').first
-        : 'Usuario';
+    final username = _resolvedDisplayName?.trim().isNotEmpty == true
+        ? _resolvedDisplayName!.trim()
+        : (english ? 'Your account' : 'Tu cuenta');
 
     return Drawer(
       backgroundColor: palette.surface,
@@ -788,10 +796,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () => _openDrawerModule(
-                    (desktopSheet) =>
-                        SettingsScreen(desktopSheet: desktopSheet),
-                  ),
+                  onTap: () =>
+                      _openDrawerModule((_) => const CustomStringsScreen()),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -839,6 +845,18 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                   ),
                                 ),
                             ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: english ? 'Settings' : 'Ajustes',
+                          onPressed: () => _openDrawerModule(
+                            (desktopSheet) =>
+                                SettingsScreen(desktopSheet: desktopSheet),
+                          ),
+                          icon: Icon(
+                            LucideIcons.settings2,
+                            color: palette.textSecondary,
+                            size: 17,
                           ),
                         ),
                         IconButton(
