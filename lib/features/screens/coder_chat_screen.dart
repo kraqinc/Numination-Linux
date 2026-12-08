@@ -2071,27 +2071,28 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     decoration: BoxDecoration(
       color: palette.surface,
       border: Border.all(color: palette.border),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(8),
     ),
     child: Column(
       children: [
         SizedBox(
-          height: 54,
+          height: 46,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 13),
             child: Row(
               children: [
-                Icon(LucideIcons.folderOpen, size: 17, color: palette.accent),
-                const SizedBox(width: 9),
+                Icon(LucideIcons.folderOpen, size: 15, color: palette.accent),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Archivos del proyecto',
+                    'EXPLORER',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: palette.textPrimary,
-                      fontSize: 13,
+                      color: palette.textSecondary,
+                      fontSize: 10,
                       fontWeight: FontWeight.w700,
+                      letterSpacing: 1.0,
                     ),
                   ),
                 ),
@@ -2118,6 +2119,73 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                 ),
         ),
       ],
+    ),
+  );
+
+  Widget _buildDesktopActivityRail(AppPalette palette) => Container(
+    width: 46,
+    margin: const EdgeInsets.only(left: 10, right: 8),
+    decoration: BoxDecoration(
+      color: palette.surface,
+      border: Border.all(color: palette.border),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      children: [
+        const SizedBox(height: 8),
+        _activityRailButton(
+          palette,
+          LucideIcons.files,
+          'Explorador de archivos',
+          selected: _showDesktopExplorer,
+          onPressed: () => setState(
+            () => _showDesktopExplorer = !_showDesktopExplorer,
+          ),
+        ),
+        _activityRailButton(
+          palette,
+          LucideIcons.eye,
+          'Vista previa',
+          onPressed: _openPreview,
+        ),
+        _activityRailButton(
+          palette,
+          LucideIcons.gitCompareArrows,
+          'Revisar cambios',
+          onPressed: _pendingChangeProposal == null ? null : _openChangesDiff,
+        ),
+        const Spacer(),
+        _activityRailButton(
+          palette,
+          LucideIcons.undo2,
+          'Deshacer cambios',
+          onPressed: _hasChanges ? _undoChanges : null,
+        ),
+        const SizedBox(height: 8),
+      ],
+    ),
+  );
+
+  Widget _activityRailButton(
+    AppPalette palette,
+    IconData icon,
+    String tooltip, {
+    bool selected = false,
+    VoidCallback? onPressed,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      visualDensity: VisualDensity.compact,
+      style: IconButton.styleFrom(
+        foregroundColor: selected ? palette.accent : palette.textSecondary,
+        backgroundColor: selected
+            ? palette.accent.withValues(alpha: 0.12)
+            : Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      ),
+      icon: Icon(icon, size: 18),
     ),
   );
 
@@ -2865,14 +2933,14 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                     ? _buildWorkHome(palette)
                     : Row(
                         children: [
-                          if (desktop) const SizedBox(width: 20),
+                          if (desktop) _buildDesktopActivityRail(palette),
                           if (desktop && _showDesktopExplorer)
                             SizedBox(
-                              width: 270,
+                              width: 230,
                               child: _buildDesktopFilesPane(palette),
                             ),
                           if (desktop && _showDesktopExplorer)
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 8),
                           if (desktop)
                             Expanded(
                               flex: 15,
@@ -2886,7 +2954,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                                         border: Border.all(
                                           color: palette.border,
                                         ),
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.circular(8),
                                       )
                                     : null,
                                 child: _desktopSelectedFile == null
@@ -2933,7 +3001,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                                   ? BoxDecoration(
                                       color: palette.surface,
                                       border: Border.all(color: palette.border),
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(8),
                                     )
                                   : null,
                               child: Column(

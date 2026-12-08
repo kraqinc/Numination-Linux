@@ -2214,7 +2214,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     )
                   else if (_messages.isNotEmpty || _isLoadingHistory || isMobile)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(10, 8, 10, isMobile ? 8 : 0),
+                      padding: EdgeInsets.fromLTRB(
+                        isMobile ? 20 : 10,
+                        8,
+                        isMobile ? 20 : 10,
+                        isMobile ? 8 : 0,
+                      ),
                       child: composerBar,
                     ),
                 ],
