@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/ai_modes_controller.dart';
 import '../../core/api.dart';
+import '../../core/connector_mentions.dart';
 import '../../core/auth_controller.dart';
 import '../../core/error_messages.dart';
 import '../../core/l10n_extensions.dart';
@@ -382,50 +383,213 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final english = AppErrorMessages.isEnglish;
     final items = english
         ? <(String, String, IconData)>[
-            ('Find me a book', 'Help me find a book about [topic].', LucideIcons.bookOpen),
-            ('Explain a concept', 'Explain [concept] with a clear example.', LucideIcons.lightbulb),
-            ('Plan my week', 'Help me plan my week around these priorities: [list].', LucideIcons.calendarDays),
-            ('Improve this text', 'Improve this text while keeping my tone: [text].', LucideIcons.pencil),
-            ('Debug my code', 'Help me find the bug in this code: [paste code].', LucideIcons.bug),
-            ('Learn a language', 'Create a short daily plan to learn [language].', LucideIcons.languages),
-            ('Summarize this', 'Summarize this in clear key points: [text].', LucideIcons.listChecks),
-            ('Brainstorm ideas', 'Give me 10 original ideas for [goal].', LucideIcons.lightbulb),
-            ('Write an email', 'Draft a concise email to [person] about [topic].', LucideIcons.mail),
-            ('Make a study guide', 'Make a study guide from these notes: [notes].', LucideIcons.graduationCap),
-            ('Compare options', 'Compare [option A] and [option B] for my needs: [needs].', LucideIcons.scale),
-            ('Create a recipe', 'Suggest a simple recipe using [ingredients].', LucideIcons.utensils),
-            ('Plan a trip', 'Plan a [number]-day trip to [place] on [budget].', LucideIcons.map),
-            ('Practice an interview', 'Interview me for a [role] position, one question at a time.', LucideIcons.messagesSquare),
-            ('Build a project plan', 'Break this project into practical steps: [project].', LucideIcons.kanban),
-            ('Translate naturally', 'Translate this to [language], keeping the tone natural: [text].', LucideIcons.languages),
-            ('Write a CV bullet', 'Turn this work into a strong CV bullet: [experience].', LucideIcons.briefcaseBusiness),
-            ('Explain this document', 'Explain the important parts of this document: [text].', LucideIcons.fileText),
-            ('Create a workout', 'Suggest a [duration]-minute workout for [goal and level].', LucideIcons.dumbbell),
-            ('Organize my notes', 'Organize these notes into a clear action plan: [notes].', LucideIcons.listTodo),
+            (
+              'Find me a book',
+              'Help me find a book about [topic].',
+              LucideIcons.bookOpen,
+            ),
+            (
+              'Explain a concept',
+              'Explain [concept] with a clear example.',
+              LucideIcons.lightbulb,
+            ),
+            (
+              'Plan my week',
+              'Help me plan my week around these priorities: [list].',
+              LucideIcons.calendarDays,
+            ),
+            (
+              'Improve this text',
+              'Improve this text while keeping my tone: [text].',
+              LucideIcons.pencil,
+            ),
+            (
+              'Debug my code',
+              'Help me find the bug in this code: [paste code].',
+              LucideIcons.bug,
+            ),
+            (
+              'Learn a language',
+              'Create a short daily plan to learn [language].',
+              LucideIcons.languages,
+            ),
+            (
+              'Summarize this',
+              'Summarize this in clear key points: [text].',
+              LucideIcons.listChecks,
+            ),
+            (
+              'Brainstorm ideas',
+              'Give me 10 original ideas for [goal].',
+              LucideIcons.lightbulb,
+            ),
+            (
+              'Write an email',
+              'Draft a concise email to [person] about [topic].',
+              LucideIcons.mail,
+            ),
+            (
+              'Make a study guide',
+              'Make a study guide from these notes: [notes].',
+              LucideIcons.graduationCap,
+            ),
+            (
+              'Compare options',
+              'Compare [option A] and [option B] for my needs: [needs].',
+              LucideIcons.scale,
+            ),
+            (
+              'Create a recipe',
+              'Suggest a simple recipe using [ingredients].',
+              LucideIcons.utensils,
+            ),
+            (
+              'Plan a trip',
+              'Plan a [number]-day trip to [place] on [budget].',
+              LucideIcons.map,
+            ),
+            (
+              'Practice an interview',
+              'Interview me for a [role] position, one question at a time.',
+              LucideIcons.messagesSquare,
+            ),
+            (
+              'Build a project plan',
+              'Break this project into practical steps: [project].',
+              LucideIcons.kanban,
+            ),
+            (
+              'Translate naturally',
+              'Translate this to [language], keeping the tone natural: [text].',
+              LucideIcons.languages,
+            ),
+            (
+              'Write a CV bullet',
+              'Turn this work into a strong CV bullet: [experience].',
+              LucideIcons.briefcaseBusiness,
+            ),
+            (
+              'Explain this document',
+              'Explain the important parts of this document: [text].',
+              LucideIcons.fileText,
+            ),
+            (
+              'Create a workout',
+              'Suggest a [duration]-minute workout for [goal and level].',
+              LucideIcons.dumbbell,
+            ),
+            (
+              'Organize my notes',
+              'Organize these notes into a clear action plan: [notes].',
+              LucideIcons.listTodo,
+            ),
           ]
         : <(String, String, IconData)>[
-            ('Busca un libro', 'Ayúdame a buscar un libro sobre [tema].', LucideIcons.bookOpen),
-            ('Explícame un concepto', 'Explícame [concepto] con un ejemplo claro.', LucideIcons.lightbulb),
-            ('Planea mi semana', 'Ayúdame a organizar mi semana con estas prioridades: [lista].', LucideIcons.calendarDays),
-            ('Mejora este texto', 'Mejora este texto manteniendo mi tono: [texto].', LucideIcons.pencil),
-            ('Revisa mi código', 'Ayúdame a encontrar el error en este código: [pega el código].', LucideIcons.bug),
-            ('Aprende un idioma', 'Crea un plan diario corto para aprender [idioma].', LucideIcons.languages),
-            ('Resume esto', 'Resume esto en puntos clave y claros: [texto].', LucideIcons.listChecks),
-            ('Dame ideas', 'Dame 10 ideas originales para [objetivo].', LucideIcons.lightbulb),
-            ('Escribe un correo', 'Redacta un correo breve para [persona] sobre [tema].', LucideIcons.mail),
-            ('Crea una guía de estudio', 'Haz una guía de estudio con estas notas: [notas].', LucideIcons.graduationCap),
-            ('Compara opciones', 'Compara [opción A] y [opción B] según esto: [necesidades].', LucideIcons.scale),
-            ('Inventa una receta', 'Sugiere una receta sencilla con [ingredientes].', LucideIcons.utensils),
-            ('Planea un viaje', 'Planea un viaje de [días] a [lugar] con [presupuesto].', LucideIcons.map),
-            ('Practica una entrevista', 'Entrevístame para un puesto de [cargo], una pregunta a la vez.', LucideIcons.messagesSquare),
-            ('Organiza un proyecto', 'Divide este proyecto en pasos prácticos: [proyecto].', LucideIcons.kanban),
-            ('Traduce naturalmente', 'Traduce esto al [idioma] con un tono natural: [texto].', LucideIcons.languages),
-            ('Mejora mi CV', 'Convierte esta experiencia en un logro para mi CV: [experiencia].', LucideIcons.briefcaseBusiness),
-            ('Explícame este documento', 'Explícame las partes importantes de este documento: [texto].', LucideIcons.fileText),
-            ('Crea una rutina', 'Sugiere una rutina de [minutos] para [objetivo y nivel].', LucideIcons.dumbbell),
-            ('Ordena mis notas', 'Organiza estas notas en un plan de acción: [notas].', LucideIcons.listTodo),
+            (
+              'Busca un libro',
+              'Ayúdame a buscar un libro sobre [tema].',
+              LucideIcons.bookOpen,
+            ),
+            (
+              'Explícame un concepto',
+              'Explícame [concepto] con un ejemplo claro.',
+              LucideIcons.lightbulb,
+            ),
+            (
+              'Planea mi semana',
+              'Ayúdame a organizar mi semana con estas prioridades: [lista].',
+              LucideIcons.calendarDays,
+            ),
+            (
+              'Mejora este texto',
+              'Mejora este texto manteniendo mi tono: [texto].',
+              LucideIcons.pencil,
+            ),
+            (
+              'Revisa mi código',
+              'Ayúdame a encontrar el error en este código: [pega el código].',
+              LucideIcons.bug,
+            ),
+            (
+              'Aprende un idioma',
+              'Crea un plan diario corto para aprender [idioma].',
+              LucideIcons.languages,
+            ),
+            (
+              'Resume esto',
+              'Resume esto en puntos clave y claros: [texto].',
+              LucideIcons.listChecks,
+            ),
+            (
+              'Dame ideas',
+              'Dame 10 ideas originales para [objetivo].',
+              LucideIcons.lightbulb,
+            ),
+            (
+              'Escribe un correo',
+              'Redacta un correo breve para [persona] sobre [tema].',
+              LucideIcons.mail,
+            ),
+            (
+              'Crea una guía de estudio',
+              'Haz una guía de estudio con estas notas: [notas].',
+              LucideIcons.graduationCap,
+            ),
+            (
+              'Compara opciones',
+              'Compara [opción A] y [opción B] según esto: [necesidades].',
+              LucideIcons.scale,
+            ),
+            (
+              'Inventa una receta',
+              'Sugiere una receta sencilla con [ingredientes].',
+              LucideIcons.utensils,
+            ),
+            (
+              'Planea un viaje',
+              'Planea un viaje de [días] a [lugar] con [presupuesto].',
+              LucideIcons.map,
+            ),
+            (
+              'Practica una entrevista',
+              'Entrevístame para un puesto de [cargo], una pregunta a la vez.',
+              LucideIcons.messagesSquare,
+            ),
+            (
+              'Organiza un proyecto',
+              'Divide este proyecto en pasos prácticos: [proyecto].',
+              LucideIcons.kanban,
+            ),
+            (
+              'Traduce naturalmente',
+              'Traduce esto al [idioma] con un tono natural: [texto].',
+              LucideIcons.languages,
+            ),
+            (
+              'Mejora mi CV',
+              'Convierte esta experiencia en un logro para mi CV: [experiencia].',
+              LucideIcons.briefcaseBusiness,
+            ),
+            (
+              'Explícame este documento',
+              'Explícame las partes importantes de este documento: [texto].',
+              LucideIcons.fileText,
+            ),
+            (
+              'Crea una rutina',
+              'Sugiere una rutina de [minutos] para [objetivo y nivel].',
+              LucideIcons.dumbbell,
+            ),
+            (
+              'Ordena mis notas',
+              'Organiza estas notas en un plan de acción: [notas].',
+              LucideIcons.listTodo,
+            ),
           ];
-    return [for (final item in items) _PromptStarter(label: item.$1, prompt: item.$2, icon: item.$3)];
+    return [
+      for (final item in items)
+        _PromptStarter(label: item.$1, prompt: item.$2, icon: item.$3),
+    ];
   }
 
   void _selectPromptStarter(_PromptStarter starter) {
@@ -513,8 +677,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final safeCursor = cursor < 0 || cursor > value.text.length
         ? value.text.length
         : cursor;
-    final beforeCursor = value.text.substring(0, safeCursor);
-    final match = RegExp(r'(^|\s)@([A-Za-z0-9_-]*)$').firstMatch(beforeCursor);
+    final match = ConnectorMentionParser.activeAtCursor(value.text, safeCursor);
 
     if (match == null) {
       if (_showMentionSuggestions) {
@@ -526,7 +689,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       return;
     }
 
-    final query = match.group(2) ?? '';
+    final query = match.query;
     if (!_showMentionSuggestions || _mentionQuery != query.toLowerCase()) {
       setState(() {
         _showMentionSuggestions = true;
@@ -569,13 +732,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           (decoded['providers'] as List? ?? const [])
               .whereType<Map>()
               .map((row) => Map<String, dynamic>.from(row))
-              .where((row) => row['connected'] == true)
               .where(
                 (row) => const {
                   'google',
                   'microsoft',
                   'github',
                   'notion',
+                  'figma',
+                  'vercel',
+                  'supabase',
+                  'linear',
                 }.contains(row['id']?.toString().toLowerCase()),
               )
               .toList()
@@ -585,6 +751,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 'microsoft': 1,
                 'github': 2,
                 'notion': 3,
+                'figma': 4,
+                'vercel': 5,
+                'supabase': 6,
+                'linear': 7,
               };
               return (order[a['id']] ?? 99).compareTo(order[b['id']] ?? 99);
             });
@@ -621,13 +791,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             value.selection.baseOffset > text.length
         ? text.length
         : value.selection.baseOffset;
-    final beforeCursor = text.substring(0, cursor);
-    final match = RegExp(r'(^|\s)@([A-Za-z0-9_-]*)$').firstMatch(beforeCursor);
-    final start = match == null
-        ? cursor
-        : match.start + (match.group(1)?.length ?? 0);
+    final match = ConnectorMentionParser.activeAtCursor(text, cursor);
+    final start = match?.start ?? cursor;
+    final end = match?.end ?? cursor;
     final token = '@$provider ';
-    final nextText = text.substring(0, start) + token + text.substring(cursor);
+    final nextText = text.substring(0, start) + token + text.substring(end);
     _messageController.value = TextEditingValue(
       text: nextText,
       selection: TextSelection.collapsed(offset: start + token.length),
@@ -721,7 +889,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
       Navigator.of(context)
           .push<void>(
-            MaterialPageRoute<void>(builder: (_) => const projects.ProjectsScreen()),
+            MaterialPageRoute<void>(
+              builder: (_) => const projects.ProjectsScreen(),
+            ),
           )
           .then((_) {
             if (mounted) setState(() => _chatRevision++);
@@ -984,9 +1154,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   void _openNotifications() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const NotificationScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const NotificationScreen()));
   }
 
   Future<void> _toggleListening() async {
@@ -1833,7 +2003,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final palette = ref.watch(appPaletteProvider);
-    final isMobile = Platform.isWindows || Platform.isLinux ||
+    final isMobile =
+        Platform.isWindows ||
+        Platform.isLinux ||
         MediaQuery.sizeOf(context).width < 700;
     final english = AppErrorMessages.isEnglish;
     final email = auth is AuthAuthenticated ? auth.email : '';
@@ -2142,7 +2314,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        isMobile ? (english ? 'What’s on your mind?' : '¿Qué tienes en mente?') : (english ? 'Ready when you are.' : 'Listo cuando quieras.'),
+                                        isMobile
+                                            ? (english
+                                                  ? 'What’s on your mind?'
+                                                  : '¿Qué tienes en mente?')
+                                            : (english
+                                                  ? 'Ready when you are.'
+                                                  : 'Listo cuando quieras.'),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: palette.textPrimary,
@@ -2154,39 +2332,83 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                       if (isMobile) ...[
                                         const SizedBox(height: 8),
                                         Text(
-                                          english ? 'Ask a question, explore an idea, or start something new.' : 'Pregunta, explora una idea o empieza algo nuevo.',
+                                          english
+                                              ? 'Ask a question, explore an idea, or start something new.'
+                                              : 'Pregunta, explora una idea o empieza algo nuevo.',
                                           textAlign: TextAlign.center,
-                                          style: TextStyle(color: palette.textSecondary, fontSize: 13),
+                                          style: TextStyle(
+                                            color: palette.textSecondary,
+                                            fontSize: 13,
+                                          ),
                                         ),
                                         const SizedBox(height: 24),
                                         SizedBox(
                                           height: 78,
                                           child: ListView.separated(
                                             scrollDirection: Axis.horizontal,
-                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                            ),
                                             itemCount: 3,
-                                            separatorBuilder: (_, _) => const SizedBox(width: 9),
+                                            separatorBuilder: (_, _) =>
+                                                const SizedBox(width: 9),
                                             itemBuilder: (context, index) {
-                                              final starter = _promptStarters[index];
+                                              final starter =
+                                                  _promptStarters[index];
                                               return SizedBox(
                                                 width: 148,
                                                 child: OutlinedButton(
-                                                  onPressed: () => _selectPromptStarter(starter),
+                                                  onPressed: () =>
+                                                      _selectPromptStarter(
+                                                        starter,
+                                                      ),
                                                   style: OutlinedButton.styleFrom(
-                                                    alignment: Alignment.centerLeft,
-                                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                                    side: BorderSide(color: palette.border),
-                                                    backgroundColor: palette.surface,
-                                                    foregroundColor: palette.textPrimary,
-                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                                    alignment:
+                                                        Alignment.centerLeft,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 12,
+                                                          vertical: 10,
+                                                        ),
+                                                    side: BorderSide(
+                                                      color: palette.border,
+                                                    ),
+                                                    backgroundColor:
+                                                        palette.surface,
+                                                    foregroundColor:
+                                                        palette.textPrimary,
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            16,
+                                                          ),
+                                                    ),
                                                   ),
                                                   child: Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
                                                     children: [
-                                                      Icon(starter.icon, size: 17, color: palette.accent),
+                                                      Icon(
+                                                        starter.icon,
+                                                        size: 17,
+                                                        color: palette.accent,
+                                                      ),
                                                       const SizedBox(height: 6),
-                                                      Text(starter.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                                                      Text(
+                                                        starter.label,
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: const TextStyle(
+                                                          fontSize: 11,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
                                                     ],
                                                   ),
                                                 ),
@@ -2212,7 +2434,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       resetAt: _creditsResetAt,
                       onViewPlans: _openPlans,
                     )
-                  else if (_messages.isNotEmpty || _isLoadingHistory || isMobile)
+                  else if (_messages.isNotEmpty ||
+                      _isLoadingHistory ||
+                      isMobile)
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                         isMobile ? 20 : 10,
@@ -2224,7 +2448,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                 ],
               ),
-              ),
+            ),
           ],
         ),
       ),
@@ -2255,7 +2479,8 @@ class _TopBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = ref.watch(appPaletteProvider);
-    final desktop = MediaQuery.sizeOf(context).width >= 1100 &&
+    final desktop =
+        MediaQuery.sizeOf(context).width >= 1100 &&
         !Platform.isWindows &&
         !Platform.isLinux;
 
@@ -2281,10 +2506,10 @@ class _TopBar extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: palette.surfaceAlt,
                 borderRadius: BorderRadius.circular(24),
-      ),
+              ),
               child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Container(
                     width: 112,
                     alignment: Alignment.center,
@@ -2295,17 +2520,17 @@ class _TopBar extends ConsumerWidget {
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.06),
                           blurRadius: 4,
-              ),
+                        ),
                       ],
-            ),
+                    ),
                     child: Text(
                       'Chat',
-              style: TextStyle(
-                color: palette.textPrimary,
+                      style: TextStyle(
+                        color: palette.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-              ),
-            ),
+                      ),
+                    ),
                   ),
                   SizedBox(
                     width: 112,
@@ -2313,16 +2538,16 @@ class _TopBar extends ConsumerWidget {
                       onPressed: onWorkTap,
                       child: Text(
                         'Coder',
-              style: TextStyle(
-                color: palette.textSecondary,
+                        style: TextStyle(
+                          color: palette.textSecondary,
                           fontSize: 12,
                         ),
                       ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
             const Spacer(),
             TextButton.icon(
               onPressed: onPlusTap,
@@ -2348,26 +2573,68 @@ class _TopBar extends ConsumerWidget {
                 'Numination',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: palette.textPrimary, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.4),
+                style: TextStyle(
+                  color: palette.textPrimary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.4,
+                ),
               ),
             ),
-            IconButton(tooltip: context.l10n.searchChats, visualDensity: VisualDensity.compact, onPressed: onSearchTap, icon: Icon(LucideIcons.search, color: palette.textSecondary, size: 21)),
-            IconButton(tooltip: 'Nuevo chat', visualDensity: VisualDensity.compact, onPressed: onNewChatTap, icon: Icon(LucideIcons.squarePen, color: palette.textSecondary, size: 20)),
-            IconButton(tooltip: 'Notificaciones', visualDensity: VisualDensity.compact, onPressed: onNotificationsTap, icon: Icon(LucideIcons.bell, color: palette.textSecondary, size: 20)),
-            IconButton(tooltip: 'Ghost Chat', visualDensity: VisualDensity.compact, onPressed: onGhostTap, icon: Icon(LucideIcons.hatGlasses, color: palette.textSecondary, size: 20)),
-          ],
-          if (desktop) GestureDetector(
-            onTap: onGhostTap,
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Icon(
+            IconButton(
+              tooltip: context.l10n.searchChats,
+              visualDensity: VisualDensity.compact,
+              onPressed: onSearchTap,
+              icon: Icon(
+                LucideIcons.search,
+                color: palette.textSecondary,
+                size: 21,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Nuevo chat',
+              visualDensity: VisualDensity.compact,
+              onPressed: onNewChatTap,
+              icon: Icon(
+                LucideIcons.squarePen,
+                color: palette.textSecondary,
+                size: 20,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Notificaciones',
+              visualDensity: VisualDensity.compact,
+              onPressed: onNotificationsTap,
+              icon: Icon(
+                LucideIcons.bell,
+                color: palette.textSecondary,
+                size: 20,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Ghost Chat',
+              visualDensity: VisualDensity.compact,
+              onPressed: onGhostTap,
+              icon: Icon(
                 LucideIcons.hatGlasses,
-                color: palette.textPrimary.withValues(alpha: 0.8),
-                size: 24,
+                color: palette.textSecondary,
+                size: 20,
               ),
             ),
-          ),
+          ],
+          if (desktop)
+            GestureDetector(
+              onTap: onGhostTap,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Icon(
+                  LucideIcons.hatGlasses,
+                  color: palette.textPrimary.withValues(alpha: 0.8),
+                  size: 24,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -3004,9 +3271,12 @@ class _BottomInputBar extends ConsumerWidget {
                                 row['id']?.toString().toLowerCase() ?? '';
                             final label =
                                 row['label']?.toString().toLowerCase() ?? id;
+                            final aliasMatches =
+                                id == 'supabase' && connectorQuery == 'supabse';
                             return connectorQuery.isEmpty ||
                                 id.contains(connectorQuery) ||
-                                label.contains(connectorQuery);
+                                label.contains(connectorQuery) ||
+                                aliasMatches;
                           })
                           .take(4)
                           .toList();
@@ -3127,11 +3397,13 @@ class _BottomInputBar extends ConsumerWidget {
                                 ),
                               ),
                               subtitle: Text(
-                                (filtered[i]['accountEmail']
-                                            ?.toString()
-                                            .trim()
-                                            .isNotEmpty ??
-                                        false)
+                                filtered[i]['connected'] != true
+                                    ? 'No conectado · toca para ver opciones'
+                                    : (filtered[i]['accountEmail']
+                                              ?.toString()
+                                              .trim()
+                                              .isNotEmpty ??
+                                          false)
                                     ? filtered[i]['accountEmail'].toString()
                                     : (filtered[i]['label']?.toString() ?? ''),
                                 maxLines: 1,
@@ -3523,8 +3795,8 @@ class _BottomInputBar extends ConsumerWidget {
                                 backgroundColor: idleVoiceButton
                                     ? palette.surface
                                     : isListening
-                                        ? const Color(0xFFE05252)
-                                        : palette.accent,
+                                    ? const Color(0xFFE05252)
+                                    : palette.accent,
                                 side: BorderSide(
                                   color: idleVoiceButton
                                       ? palette.border
@@ -3533,8 +3805,8 @@ class _BottomInputBar extends ConsumerWidget {
                                 foregroundColor: idleVoiceButton
                                     ? palette.textPrimary
                                     : palette.accent.computeLuminance() > 0.42
-                                        ? const Color(0xFF101820)
-                                        : Colors.white,
+                                    ? const Color(0xFF101820)
+                                    : Colors.white,
                               ),
                               onPressed: isSending
                                   ? onCancel
