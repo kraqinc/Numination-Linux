@@ -164,9 +164,10 @@ jobs:
           Type=Application
           Name=Numination
           Comment=Numination AI workspace
-          Exec=numination
+          Exec=numination %u
           Icon=numination
           Categories=Development;IDE;
+          MimeType=x-scheme-handler/numination;
           Terminal=false
           EOF
           fi
@@ -315,7 +316,7 @@ jobs:
     name: Publish Linux release
     needs:
       - linux
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
