@@ -27,7 +27,8 @@ class ThemeScreen extends ConsumerWidget {
               trailing: mode == m
                   ? Icon(Icons.check, color: palette.accent)
                   : null,
-              onTap: () => ref.read(themeControllerProvider.notifier).setMode(m),
+              onTap: () =>
+                  ref.read(themeControllerProvider.notifier).setMode(m),
             ),
         ],
       ),

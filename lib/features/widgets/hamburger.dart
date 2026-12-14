@@ -18,9 +18,10 @@ import '../screens/credits_hub_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/notification_screen.dart';
 import '../screens/settings_screen.dart';
+import '../screens/shared_chats.dart';
 import 'package:numination/core/numi_icons.dart';
-import 'numi_loading_animation.dart';
 
+import 'numi_loading_animation.dart';
 import 'numi_skeleton.dart';
 
 class AppDrawer extends ConsumerStatefulWidget {
@@ -616,6 +617,15 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 },
               ),
               _DrawerItem(
+                icon: LucideIcons.users,
+                label: english ? 'Shared chats' : 'Chats compartidos',
+                color: palette.textPrimary,
+                onTap: () => _openDrawerModule(
+                  (desktopSheet) =>
+                      SharedChatsScreen(desktopSheet: desktopSheet),
+                ),
+              ),
+              _DrawerItem(
                 icon: NumiIcons.description_outlined,
                 label: context.l10n.artifacts,
                 color: palette.textPrimary,
@@ -893,6 +903,7 @@ class _DrawerItem extends StatelessWidget {
     required this.onTap,
     this.trailing,
   });
+
   final IconData icon;
   final String label;
   final Color color;

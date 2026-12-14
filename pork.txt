@@ -1,0 +1,85 @@
+Launching lib/main.dart on Linux in debug mode...
+Building Linux application...                                   
+✓ Built build/linux/x64/debug/bundle/numination
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(126)] Using the Impeller rendering backend (OpenGLESSDF).
+Gdk-Message: 10:31:42.838: Unable to load  from the cursor theme
+supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+Syncing files to device Linux...                                
+
+** (com.wren.ide.numination:21248): WARNING **: 10:31:56.124: Timed out waiting for OpenGL frame of size 667x661 (have 676x665)
+Syncing files to device Linux...                                    6,7s
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on Linux is available at: http://127.0.0.1:41731/fI1M7Ki-33Q=/
+The Flutter DevTools debugger and profiler on Linux is available at: http://127.0.0.1:41731/fI1M7Ki-33Q=/devtools/?uri=ws://127.0.0.1:41731/fI1M7Ki-33Q=/ws
+
+[21534:21534:1214/103213.449623:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1793] vaInitialize failed: unknown libva error
+MESA-LOADER: failed to open nvidia-drm: /usr/lib/gbm/nvidia-drm_gbm.so: no se puede abrir el fichero del objeto compartido: No existe el fichero o el directorio (search paths /usr/lib/gbm, suffix _gbm)
+[21463:21463:1214/103214.143308:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.Get: object_path= /org/freedesktop/portal/desktop: org.freedesktop.DBus.Error.InvalidArgs: La interfaz «org.freedesktop.portal.Secret» no existe
+[sparkle] in_app_updates_policy_wait_started timeoutMs=300000
+Launching app agentRunId=null allowDebugMenu=false allowDevtools=false allowInspectElement=false buildFlavor=prod enableSparkle=false enableUpdater=true nodeEnv=production packaged=true platform=linux
+(node:21463) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `ChatGPT --trace-warnings ...` to show where the warning was created)
+Appshot hotkey inactive configured=true enabled=true platform=linux
+[dynamic-app-tools-native-pipe] dynamic_app_tools_listening pipePath=/tmp/codex-app-tools-1000/45cefdce-09d2-4af1-89b9-26d005a99bc2.sock
+[remote-connections/window-context] refresh_started previousConnectionCount=0
+[remote-connections/window-context] remote_project_connection_restore_skipped reason=no_remote_projects
+[remote-connections/window-context] load_completed savedRemoteConnectionCount=0 totalConnectionCount=0
+(electron) The default sandbox option for windows without nodeIntegration is changing. Presently, by default, when a window has a preload script, it defaults to being unsandboxed. In Electron 20, this default will be changing, and all windows that have nodeIntegration: false (which is the default) will be sandboxed by default. If your preload script doesn't use Node, no action is needed. If your preload script does use Node, either refactor it to move Node usage to the main process, or specify sandbox: false in your WebPreferences.
+[remote-connections/window-context] reconcile_completed creationFailureCount=0 nextConnectionCount=0 previousConnectionCount=0
+[remote-connections/window-context] refresh_completed autoConnectConnectionCount=0 codexManagedConnectionCount=0 discoveredConnectionCount=0 nextConnectionCount=0 previousConnectionCount=0
+(node:21463) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+[app-server-host] App server utility started pid=21703
+(node:21463) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+[window-manager] window main frame finished load appearance=primary hostId=local startupElapsedMs=1854 webContentsId=1 windowId=1
+[window-manager] window ready-to-show appearance=primary hostId=local startupElapsedMs=1931 webContentsId=1 windowId=1
+[AppServerConnection] Initializing app-server transport
+[AppServerConnection] Starting app-server connection hostId=local transport=stdio
+[AppServerConnection] app_server_connection.state_changed cause=start_process connectionError=null currentConnectionId=null currentState=disconnected hasConnection=false hostId=local initialized=false initializeInFlight=true next=connecting pendingClientRequests=0 pendingInternalRequests=0 previous=disconnected reconnectAttempt=0 reconnectTimerScheduled=false restartInFlight=false targetConnectionId=null targetReadyState=null transport=stdio
+[StdioConnection] stdio_transport_spawned argsCount=18 coreRuntimeInUse=false executablePath=/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/codex pid=21772 spawnCommand=/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/codex
+[AppServerConnection] Transport start success connectionId=1 hostId=local transport=stdio
+[bundled-plugins] bundled_plugins_reconcile_skipped_features_unavailable reason=focus
+[AppServerConnection] Stopping app-server transport connectionId=1 transport=stdio
+[AppServerConnection] app_server_connection.state_changed cause=stop_process connectionError=null currentConnectionId=null currentState=connecting hasConnection=false hostId=local initialized=false initializeInFlight=false next=disconnected pendingClientRequests=0 pendingInternalRequests=0 previous=connecting reconnectAttempt=0 reconnectTimerScheduled=false restartInFlight=false targetConnectionId=null targetReadyState=null transport=stdio
+Desktop bootstrap failed to start the main app errorMessage="RPC session was shut down by disposing the main stub" errorName=Error errorStack="Error: RPC session was shut down by disposing the main stub\n    at K.shutdown (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:106757)\n    at H.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:106036)\n    at Proxy.<anonymous> (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:74745)\n    at Object.c [as close] (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:21:87447)\n    at Object.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:383:76262)\n    at /tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:67:9164\n    at Array.forEach (<anonymous>)\n    at k.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:67:9151)\n    at _4.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:383:77405)\n    at eHN.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:1150:102981)" phase=bootstrap-import-main
+[sparkle] in_app_updates_policy_startup_recovery policy=pending
+[remote-connections/window-context] refresh_local_remote_control_client_id_failed errorMessage="RPC session was shut down by disposing the main stub" errorName=Error errorStack="Error: RPC session was shut down by disposing the main stub\n    at K.shutdown (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:106757)\n    at H.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:106036)\n    at Proxy.<anonymous> (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:74745)\n    at Object.c [as close] (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:21:87447)\n    at Object.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:383:76262)\n    at /tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:67:9164\n    at Array.forEach (<anonymous>)\n    at k.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:67:9151)\n    at _4.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:383:77405)\n    at eHN.dispose (/tmp/.mount_ChatGPCLPjil/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:1150:102981)"
+[21970:21970:1214/103235.044028:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1793] vaInitialize failed: unknown libva error
+MESA-LOADER: failed to open nvidia-drm: /usr/lib/gbm/nvidia-drm_gbm.so: no se puede abrir el fichero del objeto compartido: No existe el fichero o el directorio (search paths /usr/lib/gbm, suffix _gbm)
+[21871:21871:1214/103237.254715:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.Get: object_path= /org/freedesktop/portal/desktop: org.freedesktop.DBus.Error.InvalidArgs: La interfaz «org.freedesktop.portal.Secret» no existe
+[sparkle] in_app_updates_policy_wait_started timeoutMs=300000
+Launching app agentRunId=null allowDebugMenu=false allowDevtools=false allowInspectElement=false buildFlavor=prod enableSparkle=false enableUpdater=true nodeEnv=production packaged=true platform=linux
+(node:21871) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `ChatGPT --trace-warnings ...` to show where the warning was created)
+Appshot hotkey inactive configured=true enabled=true platform=linux
+[dynamic-app-tools-native-pipe] dynamic_app_tools_listening pipePath=/tmp/codex-app-tools-1000/85e624d1-5ff8-4992-8c26-c6d377c6c3d0.sock
+[remote-connections/window-context] refresh_started previousConnectionCount=0
+[remote-connections/window-context] remote_project_connection_restore_skipped reason=no_remote_projects
+[remote-connections/window-context] load_completed savedRemoteConnectionCount=0 totalConnectionCount=0
+(electron) The default sandbox option for windows without nodeIntegration is changing. Presently, by default, when a window has a preload script, it defaults to being unsandboxed. In Electron 20, this default will be changing, and all windows that have nodeIntegration: false (which is the default) will be sandboxed by default. If your preload script doesn't use Node, no action is needed. If your preload script does use Node, either refactor it to move Node usage to the main process, or specify sandbox: false in your WebPreferences.
+[remote-connections/window-context] reconcile_completed creationFailureCount=0 nextConnectionCount=0 previousConnectionCount=0
+[remote-connections/window-context] refresh_completed autoConnectConnectionCount=0 codexManagedConnectionCount=0 discoveredConnectionCount=0 nextConnectionCount=0 previousConnectionCount=0
+(node:21871) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+[app-server-host] App server utility started pid=22133
+(node:21871) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+[window-manager] window main frame finished load appearance=primary hostId=local startupElapsedMs=1072 webContentsId=1 windowId=1
+[window-manager] window ready-to-show appearance=primary hostId=local startupElapsedMs=2604 webContentsId=1 windowId=1
+[AppServerConnection] Initializing app-server transport
+[AppServerConnection] Starting app-server connection hostId=local transport=stdio
+[AppServerConnection] app_server_connection.state_changed cause=start_process connectionError=null currentConnectionId=null currentState=disconnected hasConnection=false hostId=local initialized=false initializeInFlight=true next=connecting pendingClientRequests=0 pendingInternalRequests=0 previous=disconnected reconnectAttempt=0 reconnectTimerScheduled=false restartInFlight=false targetConnectionId=null targetReadyState=null transport=stdio
+[StdioConnection] stdio_transport_spawned argsCount=18 coreRuntimeInUse=false executablePath=/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/codex pid=22207 spawnCommand=/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/codex
+[AppServerConnection] Transport start success connectionId=1 hostId=local transport=stdio
+[bundled-plugins] bundled_plugins_reconcile_skipped_features_unavailable reason=focus
+[AppServerConnection] Stopping app-server transport connectionId=1 transport=stdio
+[AppServerConnection] app_server_connection.state_changed cause=stop_process connectionError=null currentConnectionId=null currentState=connecting hasConnection=false hostId=local initialized=false initializeInFlight=false next=disconnected pendingClientRequests=0 pendingInternalRequests=0 previous=connecting reconnectAttempt=0 reconnectTimerScheduled=false restartInFlight=false targetConnectionId=null targetReadyState=null transport=stdio
+Desktop bootstrap failed to start the main app errorMessage="RPC session was shut down by disposing the main stub" errorName=Error errorStack="Error: RPC session was shut down by disposing the main stub\n    at K.shutdown (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:106757)\n    at H.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:106036)\n    at Proxy.<anonymous> (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:74745)\n    at Object.c [as close] (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:21:87447)\n    at Object.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:383:76262)\n    at /tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:67:9164\n    at Array.forEach (<anonymous>)\n    at k.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:67:9151)\n    at _4.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:383:77405)\n    at eHN.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:1150:102981)" phase=bootstrap-import-main
+[sparkle] in_app_updates_policy_startup_recovery policy=pending
+[remote-connections/window-context] refresh_local_remote_control_client_id_failed errorMessage="RPC session was shut down by disposing the main stub" errorName=Error errorStack="Error: RPC session was shut down by disposing the main stub\n    at K.shutdown (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:106757)\n    at H.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:106036)\n    at Proxy.<anonymous> (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:1043:74745)\n    at Object.c [as close] (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:21:87447)\n    at Object.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:383:76262)\n    at /tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:67:9164\n    at Array.forEach (<anonymous>)\n    at k.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-7-c91366067f482dd9.js:67:9151)\n    at _4.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:383:77405)\n    at eHN.dispose (/tmp/.mount_ChatGPEMPbOC/usr/lib/chatgpt/resources/app.asar/.vite/build/early-bootstrap-916-90e0adb52d70fbc5.js:1150:102981)"
+Lost connection to device.
