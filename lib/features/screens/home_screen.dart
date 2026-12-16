@@ -2576,7 +2576,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                             constraints.maxHeight - 48,
                                           ),
                                         ),
-                                        child: child: Center(
+                                        child: Center(
                                 child: ConstrainedBox(
                                   constraints: const BoxConstraints(
                                     maxWidth: 760,
