@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_morphing_icons/flutter_morphing_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,99 +112,175 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = ref.watch(appPaletteProvider);
+    final desktop =
+        (Platform.isWindows || Platform.isLinux) &&
+        MediaQuery.sizeOf(context).width >= 960;
+
+    Widget projectCard(Project project) {
+      final expanded = _expandedProjects.contains(project.id);
+      final chats = _chatsForProject(project);
+      return _ProjectCard(
+        project: project,
+        chats: chats,
+        expanded: expanded,
+        palette: palette,
+        onToggle: () => _toggleProject(project.id),
+        onOpenChat: widget.onOpenChat,
+        onOpenCoder: () {
+          final coderChats = chats
+              .where((chat) => chat.mode.toLowerCase() == 'coder')
+              .toList();
+          final latestChat = coderChats.isEmpty ? null : coderChats.first;
+          Navigator.of(context)
+              .push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CoderChatScreen(
+                    projectId: project.id,
+                    projectName: project.name,
+                    chatId: widget.initialPrompt == null ? latestChat?.id : null,
+                    initialPrompt: widget.initialPrompt,
+                  ),
+                ),
+              )
+              .then((_) {
+                if (mounted) _load();
+              });
+        },
+      );
+    }
+
+    Widget loadingList() => ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        const SizedBox(height: 36),
+        const NumiSkeleton(kind: NumiSkeletonKind.projects),
+      ],
+    );
+
+    Widget emptyList() => ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        SizedBox(height: MediaQuery.sizeOf(context).height * 0.22),
+        _EmptyProjectsState(errorText: _errorText, palette: palette),
+      ],
+    );
+
+    Widget mobileList() => ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
+      itemCount: _projects.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemBuilder: (context, index) => projectCard(_projects[index]),
+    );
+
+    Widget desktopGrid() => LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 12.0;
+        final columns = constraints.maxWidth >= 1120 ? 2 : 1;
+        final cardWidth = columns == 2
+            ? (constraints.maxWidth - gap) / 2
+            : constraints.maxWidth;
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(28, 20, 28, 36),
+          child: Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: _projects
+                .map(
+                  (project) => SizedBox(
+                    width: cardWidth,
+                    child: projectCard(project),
+                  ),
+                )
+                .toList(),
+          ),
+        );
+      },
+    );
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        elevation: 0,
-        iconTheme: IconThemeData(color: palette.textPrimary),
-        title: Text(
-          AppLocale.t('projects'),
-          style: TextStyle(color: palette.textPrimary),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _createProject,
-        backgroundColor: palette.accent,
-        child: const Icon(NumiIcons.add, color: Colors.black),
-      ),
+      appBar: desktop
+          ? null
+          : AppBar(
+              backgroundColor: palette.background,
+              elevation: 0,
+              iconTheme: IconThemeData(color: palette.textPrimary),
+              title: Text(
+                AppLocale.t('projects'),
+                style: TextStyle(color: palette.textPrimary),
+              ),
+            ),
+      floatingActionButton: desktop
+          ? null
+          : FloatingActionButton(
+              onPressed: _createProject,
+              backgroundColor: palette.accent,
+              foregroundColor: Colors.white,
+              child: const Icon(NumiIcons.add, color: Colors.white),
+            ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1240),
-          child: RefreshIndicator(
-            onRefresh: _load,
-            child: _isLoading
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
+          constraints: BoxConstraints(maxWidth: desktop ? 1440 : 1240),
+          child: Column(
+            children: [
+              if (desktop)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 28, 28, 10),
+                  child: Row(
                     children: [
-                      const NumiSkeleton(kind: NumiSkeletonKind.projects),
-                    ],
-                  )
-                : _projects.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      SizedBox(
-                        height: MediaQuery.sizeOf(context).height * 0.28,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              AppLocale.t('projects'),
+                              style: TextStyle(
+                                color: palette.textPrimary,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Tus espacios de trabajo, listos para continuar.',
+                              style: TextStyle(
+                                color: palette.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      _EmptyProjectsState(
-                        errorText: _errorText,
-                        palette: palette,
+                      FilledButton.icon(
+                        onPressed: _createProject,
+                        icon: const Icon(LucideIcons.plus, size: 17),
+                        label: const Text('Nuevo proyecto'),
                       ),
                     ],
-                  )
-                : ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
-                    itemCount: _projects.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final project = _projects[index];
-                      final expanded = _expandedProjects.contains(project.id);
-                      final chats = _chatsForProject(project);
-
-                      return _ProjectCard(
-                        project: project,
-                        chats: chats,
-                        expanded: expanded,
-                        palette: palette,
-                        onToggle: () => _toggleProject(project.id),
-                        onOpenChat: widget.onOpenChat,
-                        onOpenCoder: () {
-                          final coderChats = chats
-                              .where(
-                                (chat) => chat.mode.toLowerCase() == 'coder',
-                              )
-                              .toList();
-                          final latestChat = coderChats.isEmpty
-                              ? null
-                              : coderChats.first;
-                          Navigator.of(context)
-                              .push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => CoderChatScreen(
-                                    projectId: project.id,
-                                    projectName: project.name,
-                                    chatId: widget.initialPrompt == null
-                                        ? latestChat?.id
-                                        : null,
-                                    initialPrompt: widget.initialPrompt,
-                                  ),
-                                ),
-                              )
-                              .then((_) {
-                                if (mounted) _load();
-                              });
-                        },
-                      );
-                    },
                   ),
+                ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _load,
+                  child: _isLoading
+                      ? loadingList()
+                      : _projects.isEmpty
+                          ? emptyList()
+                          : desktop
+                              ? desktopGrid()
+                              : mobileList(),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+
 }
 
 class _ProjectCard extends StatelessWidget {
@@ -228,10 +306,10 @@ class _ProjectCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: palette.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: expanded
                 ? palette.accent.withValues(alpha: 0.45)
@@ -239,7 +317,7 @@ class _ProjectCard extends StatelessWidget {
           ),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           child: Column(
             children: [
               InkWell(
