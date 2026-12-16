@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -40,11 +42,12 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
   bool _banned = false;
   String? _errorText;
 
-  static const _bg = Color(0xFFF7F9F8);
-  static const _navy = Color(0xFF16325C);
-  static const _ink = Color(0xFF111111);
-  static const _muted = Color(0xFF8A8A8A);
-  static const _line = Color(0xFFD4D4D4);
+  bool get _desktop => Platform.isWindows || Platform.isLinux;
+  Color get _bg => _desktop ? const Color(0xFF0A0D11) : const Color(0xFFF7F9F8);
+  Color get _navy => _desktop ? const Color(0xFF4C8DFF) : const Color(0xFF16325C);
+  Color get _ink => _desktop ? const Color(0xFFF4F6FA) : const Color(0xFF111111);
+  Color get _muted => _desktop ? const Color(0xFF9AA4B2) : const Color(0xFF8A8A8A);
+  Color get _line => _desktop ? const Color(0xFF29313D) : const Color(0xFFD4D4D4);
 
   @override
   void initState() {
@@ -127,9 +130,9 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: _desktop ? const Color(0xFF11161D) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
+        title: Text(
           'Esta cuenta se bloqueará',
           style: TextStyle(
             fontWeight: FontWeight.w800,
@@ -137,14 +140,14 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
             color: _ink,
           ),
         ),
-        content: const Text(
+        content: Text(
           'Numination es solo para mayores de 14 años. Si continúas, esta cuenta quedará baneada y no podrás entrar.',
           style: TextStyle(fontSize: 14, height: 1.4, color: _ink),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar', style: TextStyle(color: _muted)),
+            child: Text('Cancelar', style: TextStyle(color: _muted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -245,7 +248,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
             borderRadius: BorderRadius.circular(20),
             side: BorderSide(
               color: _confirmed ? _navy : _line,
-              width: _confirmed ? 1.6 : 1,
+              width: _confirmed ? 1.5 : 1,
             ),
           ),
           child: InkWell(
