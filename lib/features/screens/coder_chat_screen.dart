@@ -2991,9 +2991,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         Platform.isMacOS ||
         MediaQuery.sizeOf(context).width >= 1100;
     final userPalette = ref.watch(appPaletteProvider);
-    final palette = desktop ? AppPalette.of(AppThemeMode.light) : userPalette;
-    // El Coder de escritorio conserva la superficie clara de la referencia,
-    // independientemente del tema global configurado en el resto de la app.
+    final palette = userPalette;
     final previewState = ref.watch(coderPreviewProvider(widget.projectId));
     final accountEmail = Supabase.instance.client.auth.currentUser?.email ?? '';
     final workHome = _messages.isEmpty && !_loadingMessages;
@@ -3025,7 +3023,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     );
 
     return Theme(
-      data: buildTheme(palette),
+      data: buildTheme(palette, desktop: desktop),
       child: Scaffold(
         key: _scaffoldKey,
         backgroundColor: palette.background,
@@ -3295,7 +3293,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                           ),
                           const SizedBox(width: 9),
                           Text(
-                            'Numination Coder · Sandbox',
+                            '${widget.projectName} · Coder',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
