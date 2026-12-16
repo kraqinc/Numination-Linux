@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:numination/core/numi_icons.dart';
 
+import 'env.dart';
+
 class AppUser {
   final String id;
   final String email;
@@ -32,7 +34,9 @@ class AppUser {
     proExpiresAt: json['proExpiresAt']?.toString(),
     displayName: json['displayName']?.toString(),
     pronouns: json['pronouns']?.toString(),
-    avatarUrl: json['avatarUrl']?.toString(),
+    avatarUrl: Env.normalizeSupabaseStorageUrl(
+      json['avatarUrl']?.toString(),
+    ),
   );
 }
 
