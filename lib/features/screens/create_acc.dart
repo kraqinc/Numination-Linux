@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -25,11 +27,12 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
   bool _isLoading = false;
   String? _errorText;
 
-  static const _navy = Color(0xFF16325C);
-  static const _ink = Color(0xFF111111);
-  static const _muted = Color(0xFF8A8A8A);
-  static const _line = Color(0xFFD4D4D4);
-  static const _error = Color(0xFFC23B3B);
+  bool get _desktop => Platform.isWindows || Platform.isLinux;
+  Color get _navy => _desktop ? const Color(0xFF4C8DFF) : const Color(0xFF16325C);
+  Color get _ink => _desktop ? const Color(0xFFF4F6FA) : const Color(0xFF111111);
+  Color get _muted => _desktop ? const Color(0xFF9AA4B2) : const Color(0xFF8A8A8A);
+  Color get _line => _desktop ? const Color(0xFF29313D) : const Color(0xFFD4D4D4);
+  Color get _error => _desktop ? const Color(0xFFFF7777) : const Color(0xFFC23B3B);
 
   @override
   void dispose() {
@@ -110,7 +113,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _desktop ? const Color(0xFF0A0D11) : Colors.white,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -133,7 +136,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                           onPressed: _isLoading
                               ? null
                               : () => Navigator.of(context).pop(),
-                          icon: const Icon(
+                          icon: Icon(
                             NumiIcons.arrow_back,
                             color: _ink,
                             size: 22,
@@ -147,7 +150,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         height: 42,
                       ),
                       const SizedBox(height: 24),
-                      const Text(
+                      Text(
                         'Crea tu cuenta',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -159,7 +162,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         ),
                       ),
                       const SizedBox(height: 9),
-                      const Text(
+                      Text(
                         'Únete a Numination en unos segundos',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 15, color: _muted),
@@ -222,7 +225,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         Text(
                           _errorText!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _error,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -236,12 +239,12 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _onCreateAccount,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF191A1B),
+                            backgroundColor: _desktop ? const Color(0xFF4C8DFF) : const Color(0xFF191A1B),
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor: const Color(0xFF777777),
+                            disabledBackgroundColor: _desktop ? const Color(0xFF2E5FA8) : const Color(0xFF777777),
                             disabledForegroundColor: Colors.white,
                             elevation: 0,
-                            shape: const StadiumBorder(),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_desktop ? 11 : 28)),
                           ),
                           child: _isLoading
                               ? const SizedBox(
@@ -249,7 +252,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                                   height: 22,
                                   child: NumiLoadingAnimation(),
                                 )
-                              : const Text(
+                              : Text(
                                   'Crear cuenta',
                                   style: TextStyle(
                                     fontSize: 15,
@@ -263,7 +266,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         onTap: _isLoading
                             ? null
                             : () => Navigator.of(context).pop(),
-                        child: const Text.rich(
+                        child: Text.rich(
                           TextSpan(
                             style: TextStyle(fontSize: 14, color: _muted),
                             children: [
@@ -281,7 +284,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Text(
+                      Text(
                         'Al crear una cuenta, aceptas los Términos de uso y la Política de privacidad de Numination.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -319,11 +322,11 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
       onSubmitted: onSubmitted,
       enabled: !_isLoading,
       autocorrect: false,
-      style: const TextStyle(fontSize: 15, color: _ink),
+      style: TextStyle(fontSize: 15, color: _ink),
       cursorColor: _navy,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           color: _muted,
           fontSize: 15,
           fontWeight: FontWeight.w400,
@@ -338,18 +341,18 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
         ),
         suffixIcon: suffix,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: _desktop ? const Color(0xFF171E27) : Colors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
           vertical: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: _line),
+          borderRadius: BorderRadius.circular(_desktop ? 11 : 28),
+          borderSide: BorderSide(color: _line),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: _line),
+          borderSide: BorderSide(color: _line),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
@@ -357,7 +360,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: _line),
+          borderSide: BorderSide(color: _line),
         ),
       ),
     );

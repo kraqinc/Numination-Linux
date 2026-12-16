@@ -136,7 +136,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   String? _mentionLoadError;
   DateTime? _mentionConnectorsLoadedAt;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  bool _desktopSidebarExpanded = false;
+  bool _desktopSidebarExpanded = true;
   final FocusNode _messageFocusNode = FocusNode();
   final stt.SpeechToText _speech = stt.SpeechToText();
 
@@ -2351,15 +2351,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: isDesktop && !palette.isDark
-          ? const Color(0xFFFAF9F6)
-          : palette.background,
+      backgroundColor: palette.background,
       drawer: isDesktop ? null : appDrawer,
       body: SafeArea(
         child: Row(
           children: [
             if (isDesktop && _desktopSidebarExpanded) ...[
-              SizedBox(width: 264, child: appDrawer),
+              SizedBox(width: 276, child: appDrawer),
               VerticalDivider(width: 1, thickness: 1, color: palette.border),
             ],
             Expanded(
@@ -2589,12 +2587,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                                   ? 'What’s on your mind?'
                                                   : '¿Qué tienes en mente?')
                                             : (english
-                                                  ? 'Ready when you are.'
-                                                  : 'Listo cuando quieras.'),
+                                                  ? 'What would you like to work on?'
+                                                  : '¿Qué quieres resolver hoy?'),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: palette.textPrimary,
-                                          fontFamily: isDesktop ? 'serif' : null,
+                                          fontFamily: null,
                                           fontSize: isMobile ? 25 : 30,
                                           fontWeight: isDesktop
                                               ? FontWeight.w500
@@ -2691,7 +2689,170 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                           ),
                                         ),
                                       ] else ...[
-                                        const SizedBox(height: 20),
+                                        Container(
+                                          width: double.infinity,
+                                          margin: const EdgeInsets.only(bottom: 22),
+                                          padding: const EdgeInsets.all(18),
+                                          decoration: BoxDecoration(
+                                            color: palette.surface,
+                                            borderRadius: BorderRadius.circular(22),
+                                            border: Border.all(color: palette.border),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(
+                                                  alpha: palette.isDark ? 0.18 : 0.045,
+                                                ),
+                                                blurRadius: 28,
+                                                offset: const Offset(0, 12),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            children: [
+                                              Container(
+                                                width: 116,
+                                                height: 126,
+                                                decoration: BoxDecoration(
+                                                  color: palette.surfaceAlt,
+                                                  borderRadius: BorderRadius.circular(18),
+                                                  border: Border.all(
+                                                    color: palette.border.withValues(alpha: 0.75),
+                                                  ),
+                                                ),
+                                                clipBehavior: Clip.antiAlias,
+                                                child: Image.asset(
+                                                  'assets/images/ghost.png',
+                                                  fit: BoxFit.contain,
+                                                  errorBuilder: (_, _, _) => Icon(
+                                                    LucideIcons.sparkles,
+                                                    color: palette.accent,
+                                                    size: 42,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 20),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Wrap(
+                                                      spacing: 8,
+                                                      runSpacing: 6,
+                                                      children: [
+                                                        Container(
+                                                          padding: const EdgeInsets.symmetric(
+                                                            horizontal: 10,
+                                                            vertical: 6,
+                                                          ),
+                                                          decoration: BoxDecoration(
+                                                            color: palette.accent.withValues(alpha: 0.12),
+                                                            borderRadius: BorderRadius.circular(8),
+                                                          ),
+                                                          child: Text(
+                                                            'NUMINATION AI',
+                                                            style: TextStyle(
+                                                              color: palette.accent,
+                                                              fontSize: 9,
+                                                              fontWeight: FontWeight.w800,
+                                                              letterSpacing: 1.0,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          english ? 'YOUR CREATIVE WORKSPACE' : 'TU ESPACIO CREATIVO',
+                                                          style: TextStyle(
+                                                            color: palette.textSecondary,
+                                                            fontSize: 9,
+                                                            fontWeight: FontWeight.w700,
+                                                            letterSpacing: 0.8,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    Text(
+                                                      english ? 'Think it. Build it. Make it real.' : 'Piensa. Construye. Hazlo realidad.',
+                                                      style: TextStyle(
+                                                        color: palette.textPrimary,
+                                                        fontSize: 21,
+                                                        height: 1.15,
+                                                        fontWeight: FontWeight.w700,
+                                                        letterSpacing: -0.65,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    Text(
+                                                      english
+                                                          ? 'Work with ideas, files and coding agents without losing the context.'
+                                                          : 'Trabaja con ideas, archivos y agentes de código sin perder el contexto.',
+                                                      style: TextStyle(
+                                                        color: palette.textSecondary,
+                                                        fontSize: 12,
+                                                        height: 1.5,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(
+                                            english ? 'START WITH A DIRECTION' : 'ELIGE POR DÓNDE EMPEZAR',
+                                            style: TextStyle(
+                                              color: palette.textSecondary,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.9,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        Wrap(
+                                          alignment: WrapAlignment.center,
+                                          spacing: 10,
+                                          runSpacing: 10,
+                                          children: _promptStarters.take(3).map((starter) {
+                                            return SizedBox(
+                                              width: 220,
+                                              child: OutlinedButton.icon(
+                                                onPressed: () => _selectPromptStarter(starter),
+                                                icon: Icon(
+                                                  starter.icon,
+                                                  size: 16,
+                                                  color: palette.accent,
+                                                ),
+                                                label: Text(
+                                                  starter.label,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: palette.textPrimary,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                style: OutlinedButton.styleFrom(
+                                                  alignment: Alignment.centerLeft,
+                                                  backgroundColor: palette.surface,
+                                                  foregroundColor: palette.textPrimary,
+                                                  side: BorderSide(color: palette.border),
+                                                  padding: const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 13,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                        const SizedBox(height: 18),
                                         composerBar,
                                       ],
                                     ],
@@ -2757,24 +2918,50 @@ class _TopBar extends ConsumerWidget {
     final desktop = MediaQuery.sizeOf(context).width >= 900;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      padding: EdgeInsets.fromLTRB(desktop ? 18 : 12, desktop ? 12 : 10, desktop ? 18 : 12, 8),
       child: Row(
         children: [
           if (desktop) ...[
             IconButton(
               tooltip: 'Mostrar u ocultar el panel',
               onPressed: onMenuTap,
-              icon: Icon(
-                LucideIcons.panelLeft,
-                color: palette.textSecondary,
-              ),
+              icon: Icon(LucideIcons.panelLeft, color: palette.textSecondary),
             ),
             IconButton(
               tooltip: context.l10n.searchChats,
               onPressed: onSearchTap,
               icon: Icon(LucideIcons.search, color: palette.textSecondary),
             ),
+            const SizedBox(width: 10),
+            Text(
+              'Numination',
+              style: TextStyle(
+                color: palette.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.35,
+              ),
+            ),
             const Spacer(),
+            TextButton.icon(
+              onPressed: onWorkTap,
+              icon: const Icon(LucideIcons.code2, size: 16),
+              label: const Text('Coder'),
+              style: TextButton.styleFrom(
+                foregroundColor: palette.textSecondary,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Nuevo chat',
+              onPressed: onNewChatTap,
+              icon: Icon(LucideIcons.squarePen, color: palette.textSecondary),
+            ),
+            IconButton(
+              tooltip: 'Notificaciones',
+              onPressed: onNotificationsTap,
+              icon: Icon(LucideIcons.bell, color: palette.textSecondary),
+            ),
           ] else ...[
             GestureDetector(
               onTap: onMenuTap,

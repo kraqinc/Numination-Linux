@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const obsidian = Color(0xFF0B0B0C);
-  static const panel = Color(0xFF171719);
-  static const card = Color(0xFF1C1C1E);
-  static const sidebar = Color(0xFF111113);
-  static const border = Color(0xFF333336);
-  static const text = Color(0xFFF5F5F7);
-  static const muted = Color(0xFFA1A1A6);
-  static const cyan = Color(0xFF0A84FF);
-  static const cyanSoft = Color(0xFF64B5FF);
-  static const purple = Color(0xFF0A84FF);
-  static const purpleSoft = Color(0xFF64B5FF);
+  static const obsidian = Color(0xFF0A0D11);
+  static const panel = Color(0xFF11161D);
+  static const card = Color(0xFF181E26);
+  static const sidebar = Color(0xFF0F1319);
+  static const border = Color(0xFF29313D);
+  static const text = Color(0xFFF4F6FA);
+  static const muted = Color(0xFF9AA4B2);
+  static const cyan = Color(0xFF4C8DFF);
+  static const cyanSoft = Color(0xFF8AB7FF);
+  static const purple = Color(0xFF4C8DFF);
+  static const purpleSoft = Color(0xFF8AB7FF);
   static const green = Color(0xFF30D158);
   static const yellow = Color(0xFFFFD60A);
   static const red = Color(0xFFFF453A);
-  static const screenBackground = Color(0xFFF5F5F7);
+  static const screenBackground = Color(0xFFF4F6FA);
 }
 
 /// Los valores antiguos se conservan para migrar preferencias guardadas.
@@ -61,42 +61,42 @@ class AppPalette {
     if (mode == AppThemeMode.light) {
       return const AppPalette(
         mode: AppThemeMode.light,
-        background: Color(0xFFF5F5F7),
+        background: Color(0xFFF4F6FA),
         surface: Colors.white,
-        surfaceAlt: Color(0xFFF0F0F2),
-        textPrimary: Color(0xFF1D1D1F),
-        textSecondary: Color(0xFF6E6E73),
-        border: Color(0xFFE5E5EA),
-        accent: Color(0xFF007AFF),
+        surfaceAlt: Color(0xFFF0F2F5),
+        textPrimary: Color(0xFF191C22),
+        textSecondary: Color(0xFF707783),
+        border: Color(0xFFE1E5EB),
+        accent: Color(0xFF3478F6),
         isDark: false,
       );
     }
 
     return AppPalette(
       mode: mode,
-      background: const Color(0xFF0B0B0C),
-      surface: const Color(0xFF171719),
-      surfaceAlt: const Color(0xFF232326),
-      textPrimary: const Color(0xFFF5F5F7),
-      textSecondary: const Color(0xFFA1A1A6),
-      border: const Color(0xFF333336),
-      accent: const Color(0xFF0A84FF),
+      background: const Color(0xFF0A0D11),
+      surface: const Color(0xFF11161D),
+      surfaceAlt: const Color(0xFF1B222C),
+      textPrimary: const Color(0xFFF4F6FA),
+      textSecondary: const Color(0xFF9AA4B2),
+      border: const Color(0xFF29313D),
+      accent: const Color(0xFF4C8DFF),
       isDark: true,
     );
   }
 }
 
-ThemeData buildTheme(AppPalette palette) {
+ThemeData buildTheme(AppPalette palette, {bool desktop = false}) {
   final base = palette.isDark
       ? ThemeData.dark(useMaterial3: true)
       : ThemeData.light(useMaterial3: true);
 
   final textPrimary = palette.textPrimary;
   final textSecondary = palette.textSecondary;
-  const radius = 14.0;
+  final radius = desktop ? 13.0 : 14.0;
 
   return base.copyWith(
-    visualDensity: VisualDensity.standard,
+    visualDensity: desktop ? VisualDensity.comfortable : VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     scaffoldBackgroundColor: palette.background,
     dividerTheme: DividerThemeData(
@@ -118,8 +118,8 @@ ThemeData buildTheme(AppPalette palette) {
     listTileTheme: ListTileThemeData(
       iconColor: textSecondary,
       textColor: textPrimary,
-      minVerticalPadding: 9,
-      horizontalTitleGap: 12,
+      minVerticalPadding: desktop ? 7 : 9,
+      horizontalTitleGap: desktop ? 10 : 12,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
@@ -130,7 +130,7 @@ ThemeData buildTheme(AppPalette palette) {
       margin: EdgeInsets.zero,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(desktop ? 14 : 16),
         side: BorderSide(color: palette.border),
       ),
     ),
@@ -138,8 +138,8 @@ ThemeData buildTheme(AppPalette palette) {
       style: FilledButton.styleFrom(
         backgroundColor: palette.accent,
         foregroundColor: Colors.white,
-        minimumSize: const Size(44, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+        minimumSize: Size(desktop ? 40 : 44, desktop ? 40 : 44),
+        padding: EdgeInsets.symmetric(horizontal: desktop ? 15 : 17, vertical: desktop ? 10 : 12),
         elevation: 0,
         textStyle: const TextStyle(fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(
@@ -174,7 +174,7 @@ ThemeData buildTheme(AppPalette palette) {
       foregroundColor: Colors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(desktop ? 13 : 16),
       ),
     ),
     colorScheme: base.colorScheme.copyWith(
@@ -206,17 +206,17 @@ ThemeData buildTheme(AppPalette palette) {
       iconTheme: IconThemeData(color: textPrimary),
       titleTextStyle: TextStyle(
         color: textPrimary,
-        fontSize: 17,
+        fontSize: desktop ? 14.5 : 17,
         fontWeight: FontWeight.w600,
-        letterSpacing: -0.25,
+        letterSpacing: desktop ? -0.35 : -0.25,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: palette.surfaceAlt,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 13,
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: desktop ? 17 : 15,
+        vertical: desktop ? 13 : 13,
       ),
       hintStyle: TextStyle(color: textSecondary),
       labelStyle: TextStyle(color: textSecondary),
@@ -250,17 +250,47 @@ ThemeData buildTheme(AppPalette palette) {
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       dragHandleColor: palette.textSecondary.withValues(alpha: 0.4),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(desktop ? 16 : 22),
+        ),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: palette.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(desktop ? 13 : 14),
         side: BorderSide(color: palette.border),
       ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(desktop ? 16 : 20),
+        side: BorderSide(color: palette.border),
+      ),
+      titleTextStyle: TextStyle(
+        color: textPrimary,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.25,
+      ),
+      contentTextStyle: TextStyle(
+        color: textSecondary,
+        fontSize: 13,
+        height: 1.5,
+      ),
+    ),
+    scrollbarTheme: ScrollbarThemeData(
+      thickness: WidgetStatePropertyAll(desktop ? 7 : 5),
+      radius: const Radius.circular(8),
+      thumbColor: WidgetStatePropertyAll(
+        palette.textSecondary.withValues(alpha: 0.30),
+      ),
+      trackVisibility: const WidgetStatePropertyAll(false),
     ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
@@ -275,7 +305,7 @@ ThemeData buildTheme(AppPalette palette) {
       backgroundColor: palette.surfaceAlt,
       contentTextStyle: TextStyle(color: textPrimary, fontSize: 13.5),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(desktop ? 12 : 14),
         side: BorderSide(color: palette.border),
       ),
       insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -299,7 +329,7 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(14);
 
     return Material(
       color: scheme.surface,

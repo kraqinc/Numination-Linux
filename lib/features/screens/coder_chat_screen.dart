@@ -2785,6 +2785,20 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
               style: TextStyle(color: palette.textPrimary, fontSize: 12),
             ),
           ),
+          if (_hasCompletedCoderTurn)
+            IconButton(
+              tooltip: _showDesktopEditor ? 'Ocultar editor' : 'Mostrar editor',
+              onPressed: () => setState(
+                () => _showDesktopEditor = !_showDesktopEditor,
+              ),
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                LucideIcons.code2,
+                color: _showDesktopEditor
+                    ? palette.accent
+                    : palette.textSecondary,
+              ),
+            ),
         ],
       ),
     );
@@ -2991,9 +3005,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         Platform.isMacOS ||
         MediaQuery.sizeOf(context).width >= 1100;
     final userPalette = ref.watch(appPaletteProvider);
-    final palette = desktop ? AppPalette.of(AppThemeMode.light) : userPalette;
-    // El Coder de escritorio conserva la superficie clara de la referencia,
-    // independientemente del tema global configurado en el resto de la app.
+    final palette = userPalette;
     final previewState = ref.watch(coderPreviewProvider(widget.projectId));
     final accountEmail = Supabase.instance.client.auth.currentUser?.email ?? '';
     final workHome = _messages.isEmpty && !_loadingMessages;
@@ -3025,7 +3037,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     );
 
     return Theme(
-      data: buildTheme(palette),
+      data: buildTheme(palette, desktop: desktop),
       child: Scaffold(
         key: _scaffoldKey,
         backgroundColor: palette.background,
@@ -3295,7 +3307,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                           ),
                           const SizedBox(width: 9),
                           Text(
-                            'Numination Coder · Sandbox',
+                            '${widget.projectName} · Coder',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -3959,26 +3971,153 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   }
 
   Widget _buildAgentWelcome(AppPalette palette) => Center(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Conversación con Coder',
-            style: TextStyle(
-              color: palette.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 820),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: palette.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: palette.isDark ? 0.18 : 0.04,
+                ),
+                blurRadius: 30,
+                offset: const Offset(0, 12),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Describe qué quieres construir, revisar o corregir en este proyecto.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: palette.textSecondary, fontSize: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 142,
+                height: 164,
+                decoration: BoxDecoration(
+                  color: palette.surfaceAlt,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: palette.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset(
+                  'assets/images/ghost.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => Icon(
+                    LucideIcons.code2,
+                    color: palette.accent,
+                    size: 48,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.accent.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'NUMINATION CODER',
+                            style: TextStyle(
+                              color: palette.accent,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          widget.projectName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: palette.textSecondary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
+                    Text(
+                      'Construye con contexto. Revisa cada cambio.',
+                      style: TextStyle(
+                        color: palette.textPrimary,
+                        fontSize: 22,
+                        height: 1.18,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.65,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Text(
+                      'Describe la tarea. Coder puede explorar los archivos, preparar un plan y proponerte un diff. Tú conservas el control de lo que se aplica.',
+                      style: TextStyle(
+                        color: palette.textSecondary,
+                        fontSize: 12,
+                        height: 1.55,
+                      ),
+                    ),
+                    const SizedBox(height: 17),
+                    Wrap(
+                      spacing: 9,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: _openWorkFiles,
+                          icon: const Icon(LucideIcons.folderOpen, size: 16),
+                          label: const Text('Explorar archivos'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: palette.textPrimary,
+                            side: BorderSide(color: palette.border),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 11,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                        FilledButton.icon(
+                          onPressed: _openAddMenu,
+                          icon: const Icon(LucideIcons.paperclip, size: 16),
+                          label: const Text('Añadir contexto'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: palette.accent,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 11,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     ),
   );
