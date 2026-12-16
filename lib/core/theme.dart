@@ -86,17 +86,17 @@ class AppPalette {
   }
 }
 
-ThemeData buildTheme(AppPalette palette) {
+ThemeData buildTheme(AppPalette palette, {bool desktop = false}) {
   final base = palette.isDark
       ? ThemeData.dark(useMaterial3: true)
       : ThemeData.light(useMaterial3: true);
 
   final textPrimary = palette.textPrimary;
   final textSecondary = palette.textSecondary;
-  const radius = 14.0;
+  final radius = desktop ? 17.0 : 14.0;
 
   return base.copyWith(
-    visualDensity: VisualDensity.standard,
+    visualDensity: desktop ? VisualDensity.comfortable : VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     scaffoldBackgroundColor: palette.background,
     dividerTheme: DividerThemeData(
@@ -206,17 +206,17 @@ ThemeData buildTheme(AppPalette palette) {
       iconTheme: IconThemeData(color: textPrimary),
       titleTextStyle: TextStyle(
         color: textPrimary,
-        fontSize: 17,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.25,
+        fontSize: desktop ? 15.5 : 17,
+        fontWeight: FontWeight.w650,
+        letterSpacing: desktop ? -0.35 : -0.25,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: palette.surfaceAlt,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 13,
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: desktop ? 17 : 15,
+        vertical: desktop ? 15 : 13,
       ),
       hintStyle: TextStyle(color: textSecondary),
       labelStyle: TextStyle(color: textSecondary),
@@ -250,15 +250,17 @@ ThemeData buildTheme(AppPalette palette) {
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       dragHandleColor: palette.textSecondary.withValues(alpha: 0.4),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(desktop ? 24 : 22),
+        ),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: palette.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(desktop ? 16 : 14),
         side: BorderSide(color: palette.border),
       ),
     ),
