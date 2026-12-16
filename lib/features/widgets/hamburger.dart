@@ -515,6 +515,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
         : (english ? 'Your account' : 'Tu cuenta');
 
     return Drawer(
+      width: widget.desktopSidebar ? 264 : null,
       backgroundColor: palette.surface,
       child: SafeArea(
         child: Padding(
