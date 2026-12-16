@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/adaptive_bottom_sheet.dart';
 import '../../core/api.dart';
 import '../../core/error_messages.dart';
+import '../../core/env.dart';
 import '../../core/auth_controller.dart';
 import '../../core/l10n_extensions.dart';
 import '../../core/models.dart' show AiModeConfig, ChatSession, Project;
@@ -173,7 +174,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       final user = data['user'];
 
       if (user is Map) {
-        avatarUrl = user['avatarUrl']?.toString();
+        avatarUrl = Env.normalizeSupabaseStorageUrl(
+          user['avatarUrl']?.toString(),
+        );
         displayName = user['displayName']?.toString();
       }
     } catch (_) {}
@@ -181,8 +184,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     final metadata =
         Supabase.instance.client.auth.currentUser?.userMetadata ?? {};
 
-    avatarUrl ??=
-        metadata['avatarUrl']?.toString() ?? metadata['avatar_url']?.toString();
+    avatarUrl ??= Env.normalizeSupabaseStorageUrl(
+      metadata['avatarUrl']?.toString() ?? metadata['avatar_url']?.toString(),
+    );
 
     avatarUrl ??= widget.avatarUrl;
     displayName ??= metadata['full_name']?.toString();
@@ -819,16 +823,25 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         CircleAvatar(
                           radius: 17,
                           backgroundColor: palette.surfaceAlt,
-                          backgroundImage: _resolvedAvatarUrl != null
-                              ? NetworkImage(_resolvedAvatarUrl!)
-                              : null,
                           child: _resolvedAvatarUrl == null
                               ? Icon(
                                   NumiIcons.person,
                                   size: 17,
                                   color: palette.textSecondary,
                                 )
-                              : null,
+                              : ClipOval(
+                                  child: Image.network(
+                                    _resolvedAvatarUrl!,
+                                    width: 34,
+                                    height: 34,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Icon(
+                                      NumiIcons.person,
+                                      size: 17,
+                                      color: palette.textSecondary,
+                                    ),
+                                  ),
+                                ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -920,7 +933,10 @@ class _DrawerItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+          padding: EdgeInsets.symmetric(
+            horizontal: 9,
+            vertical: MediaQuery.sizeOf(context).height < 720 ? 6 : 9,
+          ),
           child: Row(
             children: [
               Icon(icon, color: color.withValues(alpha: 0.88), size: 19),
