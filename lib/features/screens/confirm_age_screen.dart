@@ -277,7 +277,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
                         : null,
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Confirmo que tengo 14 años o más',
                       style: TextStyle(
