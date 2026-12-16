@@ -750,8 +750,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      const ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: 510),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 510),
                         child: Text(
                           'Un espacio de trabajo para conversar, crear y desarrollar proyectos con inteligencia artificial. Todo conectado, sin perder el contexto.',
                           style: TextStyle(
