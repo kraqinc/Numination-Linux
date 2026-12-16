@@ -2258,7 +2258,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     final Widget composerBar = Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1080),
+        constraints: BoxConstraints(maxWidth: isDesktop ? 760 : 1080),
         child: _BottomInputBar(
           controller: _messageController,
           connectorSuggestions: _mentionConnectors,
@@ -2276,12 +2276,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           isAttaching: _isAttaching,
           overthink: _overthink,
           pendingAttachments: _pendingAttachments,
-          hintText: _editingMessageId == null
-              ? _composerHint
-              : 'Editando mensaje: Guardar solo actualiza el original',
+          hintText: isDesktop
+              ? (english ? 'How can I help you today?' : '¿Cómo puedo ayudarte hoy?')
+              : (_editingMessageId == null
+                    ? _composerHint
+                    : 'Editando mensaje: Guardar solo actualiza el original'),
           webSearchEnabled: _webSearchForNextMessage,
           imageGenerationEnabled: _imageGenerationForNextMessage,
           showPromptStarters: !_isLoadingHistory && _messages.isEmpty,
+          desktopLayout: isDesktop,
           promptStarters: _promptStarters,
           onRemoveAttachment: (file) {
             setState(() {
@@ -2347,7 +2350,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: palette.background,
+      backgroundColor: isDesktop && !palette.isDark
+          ? const Color(0xFFFAF9F6)
+          : palette.background,
       drawer: isDesktop ? null : appDrawer,
       body: SafeArea(
         child: Row(
@@ -2569,9 +2574,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: palette.textPrimary,
-                                          fontSize: isMobile ? 25 : 26,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: -0.6,
+                                          fontFamily: isDesktop ? 'serif' : null,
+                                          fontSize: isMobile ? 25 : 30,
+                                          fontWeight: isDesktop
+                                              ? FontWeight.w500
+                                              : FontWeight.w600,
+                                          letterSpacing: isDesktop ? -0.8 : -0.6,
+                                          height: 1.18,
                                         ),
                                       ),
                                       if (isMobile) ...[
@@ -2662,7 +2671,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                           ),
                                         ),
                                       ] else ...[
-                                        const SizedBox(height: 12),
+                                        const SizedBox(height: 20),
                                         composerBar,
                                       ],
                                     ],
@@ -2733,55 +2742,6 @@ class _TopBar extends ConsumerWidget {
               tooltip: context.l10n.searchChats,
               onPressed: onSearchTap,
               icon: Icon(LucideIcons.search, color: palette.textSecondary),
-            ),
-            const Spacer(),
-            Container(
-              height: 38,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: palette.surfaceAlt,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 112,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: palette.surface,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: Text(
-                      'Chat',
-                      style: TextStyle(
-                        color: palette.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 112,
-                    child: TextButton(
-                      onPressed: onWorkTap,
-                      child: Text(
-                        'Coder',
-                        style: TextStyle(
-                          color: palette.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
             const Spacer(),
           ] else ...[
@@ -3414,6 +3374,7 @@ class _BottomInputBar extends ConsumerWidget {
     required this.toolsExpanded,
     required this.onToggleTools,
     required this.showPromptStarters,
+    required this.desktopLayout,
     required this.promptStarters,
     required this.onRemoveAttachment,
     required this.onToggleOverthink,
@@ -3451,6 +3412,7 @@ class _BottomInputBar extends ConsumerWidget {
   final bool imageGenerationEnabled;
   final bool toolsExpanded;
   final bool showPromptStarters;
+  final bool desktopLayout;
   final List<_PromptStarter> promptStarters;
   final ValueChanged<PendingAttachment> onRemoveAttachment;
   final VoidCallback onToggleOverthink;
@@ -3773,7 +3735,7 @@ class _BottomInputBar extends ConsumerWidget {
                 ),
               ),
             ),
-          if (showPromptStarters)
+          if (showPromptStarters && !desktopLayout)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
               child: SizedBox(
@@ -3994,16 +3956,27 @@ class _BottomInputBar extends ConsumerWidget {
                     final idleVoiceButton =
                         !hasComposerContent && !isSending && !isListening;
                     return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: desktopLayout ? 12 : 8,
+                        vertical: desktopLayout ? 10 : 4,
                       ),
                       decoration: BoxDecoration(
                         color: palette.surface,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(
+                          desktopLayout ? 18 : 20,
+                        ),
                         border: Border.all(
                           color: palette.border.withValues(alpha: 0.85),
                         ),
+                        boxShadow: desktopLayout && !palette.isDark
+                            ? [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.045),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 7),
+                                ),
+                              ]
+                            : const [],
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -4062,8 +4035,8 @@ class _BottomInputBar extends ConsumerWidget {
                                   controller: controller,
                                   focusNode: focusNode,
                                   enabled: !isSending,
-                                  minLines: 1,
-                                  maxLines: 4,
+                                  minLines: desktopLayout ? 2 : 1,
+                                  maxLines: desktopLayout ? 5 : 4,
                                   keyboardType: TextInputType.multiline,
                                   textInputAction: TextInputAction.send,
                                   onSubmitted: (_) {
@@ -4191,6 +4164,42 @@ class _BottomInputBar extends ConsumerWidget {
               ],
             ),
           ),
+          if (showPromptStarters && desktopLayout)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 12, 2, 0),
+              child: SizedBox(
+                height: 40,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: math.min(5, promptStarters.length),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final starter = promptStarters[index];
+                    return ActionChip(
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      avatar: Icon(
+                        starter.icon,
+                        size: 15,
+                        color: palette.textSecondary,
+                      ),
+                      label: Text(starter.label),
+                      onPressed: () => onPromptSelected(starter),
+                      backgroundColor: palette.surface,
+                      side: BorderSide(color: palette.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      labelStyle: TextStyle(
+                        color: palette.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
         ],
       ),
     );
