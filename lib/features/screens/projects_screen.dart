@@ -247,7 +247,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(height: MediaQuery.sizeOf(context).height * 0.22),
-        _EmptyProjectsState(errorText: _errorText, palette: palette),
+        _EmptyProjectsState(errorText: _errorText, palette: palette, desktop: desktop),
       ],
     );
 
@@ -661,10 +661,15 @@ class _ProjectChatTile extends StatelessWidget {
 }
 
 class _EmptyProjectsState extends StatelessWidget {
-  const _EmptyProjectsState({this.errorText, required this.palette});
+  const _EmptyProjectsState({
+    this.errorText,
+    required this.palette,
+    this.desktop = false,
+  });
 
   final String? errorText;
   final AppPalette palette;
+  final bool desktop;
 
   @override
   Widget build(BuildContext context) {
@@ -675,18 +680,32 @@ class _EmptyProjectsState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: desktop ? 116 : 72,
+              height: desktop ? 126 : 72,
               decoration: BoxDecoration(
                 color: palette.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(desktop ? 20 : 20),
                 border: Border.all(color: palette.border),
               ),
-              child: Icon(
-                NumiIcons.folder_copy_outlined,
-                color: palette.accent,
-                size: 36,
-              ),
+              clipBehavior: Clip.antiAlias,
+              child: desktop
+                  ? Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Image.asset(
+                        'assets/images/ghost.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => Icon(
+                          NumiIcons.folder_copy_outlined,
+                          color: palette.accent,
+                          size: 42,
+                        ),
+                      ),
+                    )
+                  : Icon(
+                      NumiIcons.folder_copy_outlined,
+                      color: palette.accent,
+                      size: 36,
+                    ),
             ),
             const SizedBox(height: 20),
             Text(
