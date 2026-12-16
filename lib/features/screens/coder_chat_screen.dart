@@ -19,6 +19,7 @@ import '../../core/adaptive_bottom_sheet.dart';
 import '../../core/auth_controller.dart';
 import '../../core/api.dart';
 import '../../core/error_messages.dart';
+import '../../core/env.dart';
 import '../../core/local_project_sync.dart';
 import '../../core/i18n.dart';
 import '../../core/models.dart';
@@ -214,6 +215,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     _generationToken?.cancel();
     _speech.stop();
     _messageController.dispose();
+    if (_messageFocusNode.hasFocus) _messageFocusNode.unfocus();
     _messageFocusNode.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -228,15 +230,18 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
       final user = data['user'];
       if (user is Map) {
         name = user['displayName']?.toString();
-        avatar = user['avatarUrl']?.toString();
+        avatar = Env.normalizeSupabaseStorageUrl(
+          user['avatarUrl']?.toString(),
+        );
       }
     } catch (_) {}
     final metadata =
         Supabase.instance.client.auth.currentUser?.userMetadata ?? {};
     name ??= metadata['full_name']?.toString();
     name ??= metadata['name']?.toString();
-    avatar ??=
-        metadata['avatarUrl']?.toString() ?? metadata['avatar_url']?.toString();
+    avatar ??= Env.normalizeSupabaseStorageUrl(
+      metadata['avatarUrl']?.toString() ?? metadata['avatar_url']?.toString(),
+    );
     if (!mounted) return;
     setState(() {
       _drawerAccountName = name?.trim().isEmpty == true ? null : name?.trim();
@@ -3167,17 +3172,25 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                                       CircleAvatar(
                                         radius: 18,
                                         backgroundColor: palette.surfaceAlt,
-                                        backgroundImage:
-                                            _drawerAvatarUrl == null
-                                            ? null
-                                            : NetworkImage(_drawerAvatarUrl!),
                                         child: _drawerAvatarUrl == null
                                             ? Icon(
                                                 LucideIcons.userRound,
                                                 size: 17,
                                                 color: palette.textSecondary,
                                               )
-                                            : null,
+                                            : ClipOval(
+                                                child: Image.network(
+                                                  _drawerAvatarUrl!,
+                                                  width: 36,
+                                                  height: 36,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, _, _) => Icon(
+                                                    LucideIcons.userRound,
+                                                    size: 17,
+                                                    color: palette.textSecondary,
+                                                  ),
+                                                ),
+                                              ),
                                       ),
                                       const SizedBox(width: 10),
                                       Expanded(
@@ -3930,7 +3943,8 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                     ? 0
                     : selectedMobileDestinationIndex,
                 onDestinationSelected: (index) {
-                  FocusScope.of(context).unfocus();
+                  if (!mounted) return;
+                  FocusManager.instance.primaryFocus?.unfocus();
                   setState(
                     () => _mobileCoderTab = mobileDestinationTabs[index],
                   );
