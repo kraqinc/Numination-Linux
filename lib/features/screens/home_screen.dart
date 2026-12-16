@@ -136,6 +136,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   String? _mentionLoadError;
   DateTime? _mentionConnectorsLoadedAt;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool _desktopSidebarExpanded = false;
   final FocusNode _messageFocusNode = FocusNode();
   final stt.SpeechToText _speech = stt.SpeechToText();
 
@@ -2357,7 +2358,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       body: SafeArea(
         child: Row(
           children: [
-            if (isDesktop) ...[
+            if (isDesktop && _desktopSidebarExpanded) ...[
               SizedBox(width: 264, child: appDrawer),
               VerticalDivider(width: 1, thickness: 1, color: palette.border),
             ],
@@ -2366,7 +2367,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 children: [
                   _TopBar(
                     onMenuTap: () {
-                      _scaffoldKey.currentState?.openDrawer();
+                      if (isDesktop) {
+                        setState(() {
+                          _desktopSidebarExpanded = !_desktopSidebarExpanded;
+                        });
+                      } else {
+                        _scaffoldKey.currentState?.openDrawer();
+                      }
                     },
                     onSearchTap: _openSearch,
                     onGhostTap: _openGhostChat,
@@ -2738,6 +2745,14 @@ class _TopBar extends ConsumerWidget {
       child: Row(
         children: [
           if (desktop) ...[
+            IconButton(
+              tooltip: 'Mostrar u ocultar el panel',
+              onPressed: onMenuTap,
+              icon: Icon(
+                LucideIcons.panelLeft,
+                color: palette.textSecondary,
+              ),
+            ),
             IconButton(
               tooltip: context.l10n.searchChats,
               onPressed: onSearchTap,
