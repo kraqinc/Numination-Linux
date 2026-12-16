@@ -2689,22 +2689,132 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                           ),
                                         ),
                                       ] else ...[
+                                        Container(
+                                          width: double.infinity,
+                                          margin: const EdgeInsets.only(bottom: 22),
+                                          padding: const EdgeInsets.all(18),
+                                          decoration: BoxDecoration(
+                                            color: palette.surface,
+                                            borderRadius: BorderRadius.circular(22),
+                                            border: Border.all(color: palette.border),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(
+                                                  alpha: palette.isDark ? 0.18 : 0.045,
+                                                ),
+                                                blurRadius: 28,
+                                                offset: const Offset(0, 12),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            children: [
+                                              Container(
+                                                width: 116,
+                                                height: 126,
+                                                decoration: BoxDecoration(
+                                                  color: palette.surfaceAlt,
+                                                  borderRadius: BorderRadius.circular(18),
+                                                  border: Border.all(
+                                                    color: palette.border.withValues(alpha: 0.75),
+                                                  ),
+                                                ),
+                                                clipBehavior: Clip.antiAlias,
+                                                child: Image.asset(
+                                                  'assets/images/ghost.png',
+                                                  fit: BoxFit.contain,
+                                                  errorBuilder: (_, _, _) => Icon(
+                                                    LucideIcons.sparkles,
+                                                    color: palette.accent,
+                                                    size: 42,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 20),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Wrap(
+                                                      spacing: 8,
+                                                      runSpacing: 6,
+                                                      children: [
+                                                        Container(
+                                                          padding: const EdgeInsets.symmetric(
+                                                            horizontal: 10,
+                                                            vertical: 6,
+                                                          ),
+                                                          decoration: BoxDecoration(
+                                                            color: palette.accent.withValues(alpha: 0.12),
+                                                            borderRadius: BorderRadius.circular(8),
+                                                          ),
+                                                          child: Text(
+                                                            'NUMINATION AI',
+                                                            style: TextStyle(
+                                                              color: palette.accent,
+                                                              fontSize: 9,
+                                                              fontWeight: FontWeight.w800,
+                                                              letterSpacing: 1.0,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          english ? 'YOUR CREATIVE WORKSPACE' : 'TU ESPACIO CREATIVO',
+                                                          style: TextStyle(
+                                                            color: palette.textSecondary,
+                                                            fontSize: 9,
+                                                            fontWeight: FontWeight.w700,
+                                                            letterSpacing: 0.8,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    Text(
+                                                      english ? 'Think it. Build it. Make it real.' : 'Piensa. Construye. Hazlo realidad.',
+                                                      style: TextStyle(
+                                                        color: palette.textPrimary,
+                                                        fontSize: 21,
+                                                        height: 1.15,
+                                                        fontWeight: FontWeight.w700,
+                                                        letterSpacing: -0.65,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    Text(
+                                                      english
+                                                          ? 'Work with ideas, files and coding agents without losing the context.'
+                                                          : 'Trabaja con ideas, archivos y agentes de código sin perder el contexto.',
+                                                      style: TextStyle(
+                                                        color: palette.textSecondary,
+                                                        fontSize: 12,
+                                                        height: 1.5,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                         Align(
                                           alignment: Alignment.centerLeft,
                                           child: Text(
-                                            english ? 'A place to start' : 'Para empezar',
+                                            english ? 'START WITH A DIRECTION' : 'ELIGE POR DÓNDE EMPEZAR',
                                             style: TextStyle(
                                               color: palette.textSecondary,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.9,
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(height: 12),
+                                        const SizedBox(height: 10),
                                         Wrap(
                                           alignment: WrapAlignment.center,
                                           spacing: 10,
-                                          runSpacing: 8,
+                                          runSpacing: 10,
                                           children: _promptStarters.take(3).map((starter) {
                                             return SizedBox(
                                               width: 220,
@@ -2712,7 +2822,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                                 onPressed: () => _selectPromptStarter(starter),
                                                 icon: Icon(
                                                   starter.icon,
-                                                  size: 15,
+                                                  size: 16,
                                                   color: palette.accent,
                                                 ),
                                                 label: Text(
@@ -2732,7 +2842,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                                   side: BorderSide(color: palette.border),
                                                   padding: const EdgeInsets.symmetric(
                                                     horizontal: 12,
-                                                    vertical: 12,
+                                                    vertical: 13,
                                                   ),
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius: BorderRadius.circular(12),
