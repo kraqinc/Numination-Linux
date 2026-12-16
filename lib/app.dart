@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,7 +51,10 @@ class NuminationApp extends ConsumerWidget {
       navigatorKey: _navigatorKey,
       title: 'Numination',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(palette),
+      theme: buildTheme(
+        palette,
+        desktop: Platform.isWindows || Platform.isLinux,
+      ),
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
