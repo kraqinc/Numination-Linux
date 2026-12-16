@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
-import '../features/screens/home_screen.dart';
 import '../features/screens/coder_screen.dart';
 import '../features/screens/projects_screen.dart';
 import '../features/screens/shared_chats.dart';
