@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/auth_controller.dart';
 import 'core/api.dart';
 import 'core/connectivity_banner.dart';
+import 'core/desktop_workspace_shell.dart';
 import 'features/screens/confirm_age_screen.dart';
 import 'core/i18n.dart';
 import 'core/theme_controller.dart';
@@ -76,7 +77,20 @@ class NuminationApp extends ConsumerWidget {
       builder: (context, child) {
         ApiClient.setLanguageCode(Localizations.localeOf(context).languageCode);
         AppLocale.bind(context);
-        return ConnectivityBanner(child: child ?? const SizedBox.shrink());
+        final content = ConnectivityBanner(
+          child: child ?? const SizedBox.shrink(),
+        );
+        final desktopWorkspace =
+            (Platform.isWindows || Platform.isLinux) &&
+            MediaQuery.sizeOf(context).width >= 900 &&
+            auth is AuthAuthenticated &&
+            auth.ageConfirmed &&
+            !auth.bannedUnderage;
+        if (!desktopWorkspace) return content;
+        return DesktopWorkspaceShell(
+          navigatorKey: _navigatorKey,
+          child: content,
+        );
       },
       home: switch (auth) {
         AuthPasswordRecovery() => const ResetPasswordScreen(),
