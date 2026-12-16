@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/api.dart';
 import '../../core/auth_controller.dart';
 import '../../core/i18n.dart';
+import '../../core/env.dart';
 import '../../core/models.dart';
 import '../../core/theme_controller.dart';
 import 'package:numination/core/numi_icons.dart';
@@ -54,10 +55,11 @@ class _CustomStringsScreenState extends ConsumerState<CustomStringsScreen> {
       final metadata =
           Supabase.instance.client.auth.currentUser?.userMetadata ?? {};
 
-      final persistedAvatar =
-          user.avatarUrl ??
-          metadata['avatarUrl']?.toString() ??
-          metadata['avatar_url']?.toString();
+      final persistedAvatar = Env.normalizeSupabaseStorageUrl(
+        user.avatarUrl ??
+            metadata['avatarUrl']?.toString() ??
+            metadata['avatar_url']?.toString(),
+      );
 
       if (!mounted) return;
 
@@ -214,9 +216,6 @@ class _CustomStringsScreenState extends ConsumerState<CustomStringsScreen> {
                         CircleAvatar(
                           radius: 48,
                           backgroundColor: palette.surfaceAlt,
-                          backgroundImage: _avatarUrl != null
-                              ? NetworkImage(_avatarUrl!)
-                              : null,
                           child: _isUploadingAvatar
                               ? NumiLoadingAnimation()
                               : (_avatarUrl == null
@@ -225,7 +224,19 @@ class _CustomStringsScreenState extends ConsumerState<CustomStringsScreen> {
                                         color: palette.textSecondary,
                                         size: 44,
                                       )
-                                    : null),
+                                    : ClipOval(
+                                        child: Image.network(
+                                          _avatarUrl!,
+                                          width: 96,
+                                          height: 96,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) => Icon(
+                                            NumiIcons.person,
+                                            color: palette.textSecondary,
+                                            size: 44,
+                                          ),
+                                        ),
+                                      )),
                         ),
                         Container(
                           padding: const EdgeInsets.all(6),
