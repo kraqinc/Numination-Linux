@@ -653,8 +653,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         Expanded(
           flex: 5,
           child: Container(
-            color: const Color(0xFFFCFCFB),
             decoration: const BoxDecoration(
+              color: Color(0xFFFCFCFB),
               border: Border(
                 right: BorderSide(color: Color(0xFFE7E9EE), width: 1),
               ),
