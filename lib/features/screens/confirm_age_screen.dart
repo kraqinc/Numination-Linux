@@ -151,7 +151,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
+            child: Text(
               'Bloquear cuenta',
               style: TextStyle(
                 color: Color(0xFFC23B3B),
@@ -224,7 +224,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           'Confirm you\'re\n14 or older.',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -236,7 +236,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           'Si eres menor de 14 años no puedes entrar\ny tu cuenta será baneada.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, height: 1.4, color: _muted),
@@ -297,7 +297,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
           const SizedBox(height: 10),
           Text(
             _errorText!,
-            style: const TextStyle(color: Color(0xFFC23B3B), fontSize: 13),
+            style: TextStyle(color: Color(0xFFC23B3B), fontSize: 13),
           ),
         ],
         const SizedBox(height: 16),
@@ -322,7 +322,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
                     height: 20,
                     child: NumiLoadingAnimation(),
                   )
-                : const Text(
+                : Text(
                     'Continuar  →',
                     style: TextStyle(
                       fontSize: 15,
@@ -335,7 +335,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
         const SizedBox(height: 28),
         GestureDetector(
           onTap: _isLoading ? null : _onUnderage,
-          child: const Text(
+          child: Text(
             'Tengo menos de 14 años',
             style: TextStyle(
               fontSize: 14,
@@ -353,7 +353,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           'Account\nblocked.',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -365,7 +365,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'Esta cuenta está baneada porque se declaró\nmenor de 14 años. Numination no está\ndisponible para ti.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, height: 1.45, color: _muted),
@@ -384,7 +384,7 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
                 borderRadius: BorderRadius.circular(28),
               ),
             ),
-            child: const Text(
+            child: Text(
               'Salir',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
