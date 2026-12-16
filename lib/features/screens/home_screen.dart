@@ -2587,8 +2587,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                                   ? 'What’s on your mind?'
                                                   : '¿Qué tienes en mente?')
                                             : (english
-                                                  ? 'Ready when you are.'
-                                                  : 'Listo cuando quieras.'),
+                                                  ? 'What would you like to work on?'
+                                                  : '¿Qué quieres resolver hoy?'),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: palette.textPrimary,
@@ -2689,7 +2689,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                           ),
                                         ),
                                       ] else ...[
-                                        const SizedBox(height: 20),
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(
+                                            english ? 'A place to start' : 'Para empezar',
+                                            style: TextStyle(
+                                              color: palette.textSecondary,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Wrap(
+                                          alignment: WrapAlignment.center,
+                                          spacing: 10,
+                                          runSpacing: 8,
+                                          children: _promptStarters.take(3).map((starter) {
+                                            return SizedBox(
+                                              width: 220,
+                                              child: OutlinedButton.icon(
+                                                onPressed: () => _selectPromptStarter(starter),
+                                                icon: Icon(
+                                                  starter.icon,
+                                                  size: 15,
+                                                  color: palette.accent,
+                                                ),
+                                                label: Text(
+                                                  starter.label,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: palette.textPrimary,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                style: OutlinedButton.styleFrom(
+                                                  alignment: Alignment.centerLeft,
+                                                  backgroundColor: palette.surface,
+                                                  foregroundColor: palette.textPrimary,
+                                                  side: BorderSide(color: palette.border),
+                                                  padding: const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 12,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                        const SizedBox(height: 18),
                                         composerBar,
                                       ],
                                     ],
