@@ -115,6 +115,7 @@ jobs:
             libsoup-3.0-dev \
             libgstreamer1.0-dev \
             libgstreamer-plugins-base1.0-dev \
+            libpulse-dev \
             file
 
       - name: Install dependencies
