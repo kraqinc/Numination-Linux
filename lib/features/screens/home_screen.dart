@@ -897,7 +897,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _messageController.removeListener(_onComposerChanged);
     _messageController.dispose();
     _scrollController.dispose();
-    if (_messageFocusNode.hasFocus) _messageFocusNode.unfocus();
     _messageFocusNode.dispose();
     _speech.stop();
     super.dispose();
