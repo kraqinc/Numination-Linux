@@ -116,6 +116,92 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
         (Platform.isWindows || Platform.isLinux) &&
         MediaQuery.sizeOf(context).width >= 960;
 
+    final totalChats = _chats.length;
+    final projectsWithCoder = _projects.where((project) {
+      return _chatsForProject(project).any(
+        (chat) => chat.mode.toLowerCase() == 'coder',
+      );
+    }).length;
+
+    Widget desktopStat({
+      required IconData icon,
+      required String label,
+      required String value,
+      required String detail,
+    }) {
+      return Expanded(
+        child: Container(
+          height: 86,
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: palette.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: palette.accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 18, color: palette.accent),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: palette.textSecondary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          value,
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.6,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            detail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: palette.textSecondary,
+                              fontSize: 9,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     Widget projectCard(Project project) {
       final expanded = _expandedProjects.contains(project.id);
       final chats = _chatsForProject(project);
@@ -258,6 +344,34 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                         onPressed: _createProject,
                         icon: const Icon(LucideIcons.plus, size: 17),
                         label: const Text('Nuevo proyecto'),
+                      ),
+                    ],
+                  ),
+                ),
+              if (desktop)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 8, 28, 8),
+                  child: Row(
+                    children: [
+                      desktopStat(
+                        icon: LucideIcons.folder,
+                        label: 'PROYECTOS',
+                        value: '${_projects.length}',
+                        detail: 'espacios',
+                      ),
+                      const SizedBox(width: 10),
+                      desktopStat(
+                        icon: LucideIcons.messagesSquare,
+                        label: 'CONVERSACIONES',
+                        value: '$totalChats',
+                        detail: 'guardadas',
+                      ),
+                      const SizedBox(width: 10),
+                      desktopStat(
+                        icon: LucideIcons.code2,
+                        label: 'PROYECTOS CON CODER',
+                        value: '$projectsWithCoder',
+                        detail: 'con historial',
                       ),
                     ],
                   ),
