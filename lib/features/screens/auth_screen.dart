@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -1029,7 +1030,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     const muted = Color(0xFF9AA4B2);
     const line = Color(0xFF2A3442);
     const accent = Color(0xFF4C8DFF);
-    const field = Color(0xFF171E27);
+    const fieldColor = Color(0xFF171E27);
 
     Widget providerButton({
       required String label,
@@ -1043,7 +1044,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         child: OutlinedButton(
           onPressed: _isLoading ? null : onPressed,
           style: OutlinedButton.styleFrom(
-            backgroundColor: primary ? const Color(0xFF1C2634) : field,
+            backgroundColor: primary ? const Color(0xFF1C2634) : fieldColor,
             foregroundColor: foreground,
             side: BorderSide(color: primary ? accent.withValues(alpha: 0.55) : line),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
@@ -1094,7 +1095,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           prefixIcon: Icon(icon, size: 18, color: muted),
           suffixIcon: suffix,
           filled: true,
-          fillColor: field,
+          fillColor: fieldColor,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
@@ -1290,18 +1291,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     width: 8,
     height: 8,
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
-
-  Widget _codePreviewLine(double widthFactor, Color color) => FractionallySizedBox(
-    widthFactor: widthFactor,
-    alignment: Alignment.centerLeft,
-    child: Container(
-      height: 5,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.78),
-        borderRadius: BorderRadius.circular(8),
-      ),
-    ),
   );
 
   Widget _authOptionButton({
