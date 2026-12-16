@@ -745,7 +745,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           color: Color(0xFFF4F6FA),
                           fontSize: 42,
                           height: 1.08,
-                          fontWeight: FontWeight.w650,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -1.8,
                         ),
                       ),
@@ -894,7 +894,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           style: TextStyle(
                             color: foreground,
                             fontSize: 12,
-                            fontWeight: FontWeight.w650,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 13),
@@ -1136,7 +1136,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           style: const TextStyle(
             color: foreground,
             fontSize: 27,
-            fontWeight: FontWeight.w650,
+            fontWeight: FontWeight.w600,
             letterSpacing: -0.85,
           ),
         ),
