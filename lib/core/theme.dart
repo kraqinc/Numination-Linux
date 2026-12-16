@@ -207,7 +207,7 @@ ThemeData buildTheme(AppPalette palette, {bool desktop = false}) {
       titleTextStyle: TextStyle(
         color: textPrimary,
         fontSize: desktop ? 14.5 : 17,
-        fontWeight: FontWeight.w650,
+        fontWeight: FontWeight.w600,
         letterSpacing: desktop ? -0.35 : -0.25,
       ),
     ),
@@ -275,7 +275,7 @@ ThemeData buildTheme(AppPalette palette, {bool desktop = false}) {
       titleTextStyle: TextStyle(
         color: textPrimary,
         fontSize: 17,
-        fontWeight: FontWeight.w650,
+        fontWeight: FontWeight.w600,
         letterSpacing: -0.25,
       ),
       contentTextStyle: TextStyle(
