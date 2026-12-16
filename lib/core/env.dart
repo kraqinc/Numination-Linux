@@ -11,8 +11,47 @@ class Env {
     return v.trim();
   }
 
-  static String get supabaseUrl =>
-      _val('SUPABASE_URL', 'https://whxqciwphwgzcshejpty.supabase.co');
+  static String get supabaseUrl {
+    final configured = _val(
+      'SUPABASE_URL',
+      'https://whxqciwphwgzcshejpty.supabase.co',
+    );
+    final parsed = Uri.tryParse(configured);
+    final usesAuthProxy =
+        parsed != null &&
+        (parsed.host == 'numination.app' ||
+            parsed.host.endsWith('.numination.app')) &&
+        parsed.pathSegments.contains('supabase-auth');
+
+    // The /supabase-auth reverse proxy does not serve Storage public objects.
+    // Native clients should use the project's canonical Supabase origin.
+    return usesAuthProxy
+        ? 'https://whxqciwphwgzcshejpty.supabase.co'
+        : configured;
+  }
+
+  static String? normalizeSupabaseStorageUrl(String? value) {
+    final raw = value?.trim();
+    if (raw == null || raw.isEmpty) return null;
+
+    final uri = Uri.tryParse(raw);
+    if (uri == null ||
+        !uri.path.startsWith('/supabase-auth/storage/v1/')) {
+      return raw;
+    }
+
+    final base = Uri.tryParse(supabaseUrl);
+    if (base == null || base.host.isEmpty) return raw;
+
+    return uri
+        .replace(
+          scheme: base.scheme,
+          host: base.host,
+          port: base.hasPort ? base.port : null,
+          path: uri.path.replaceFirst('/supabase-auth', ''),
+        )
+        .toString();
+  }
 
   static String get supabasePublishableKey => _val(
     'SUPABASE_PUBLISHABLE_KEY',
