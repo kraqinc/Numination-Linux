@@ -3,8 +3,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
@@ -235,8 +235,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   AppUser? _profile;
   int _chatRevision = 0;
-  Offset? _mobileGestureStart;
-  int? _mobileGesturePointer;
+  double _newChatSwipeProgress = 0.0;
+  bool _newChatSwipeTracking = false;
 
   // Créditos
   int? _creditsBalance;
@@ -989,40 +989,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _scrollToBottom();
   }
 
-  void _trackMobileGestureDown(PointerDownEvent event) {
-    if (kIsWeb ||
-        !(Platform.isAndroid || Platform.isIOS) ||
-        MediaQuery.sizeOf(context).width >= 700 ||
-        _mobileGesturePointer != null) {
+  void _onNewChatSwipeStart(DragStartDetails details) {
+    _newChatSwipeTracking = true;
+    if (_newChatSwipeProgress != 0) {
+      setState(() => _newChatSwipeProgress = 0);
+    }
+  }
+
+  void _onNewChatSwipeUpdate(DragUpdateDetails details) {
+    if (!_newChatSwipeTracking || details.delta.dx <= 0) return;
+    setState(() {
+      _newChatSwipeProgress = (_newChatSwipeProgress + details.delta.dx / 150)
+          .clamp(0.0, 1.0)
+          .toDouble();
+    });
+  }
+
+  void _onNewChatSwipeEnd(DragEndDetails details) {
+    _newChatSwipeTracking = false;
+    final completed = _newChatSwipeProgress >= 0.92;
+
+    if (!completed) {
+      setState(() => _newChatSwipeProgress = 0);
       return;
     }
-    _mobileGesturePointer = event.pointer;
-    _mobileGestureStart = event.localPosition;
+
+    HapticFeedback.mediumImpact();
+    _startNewChat();
+    setState(() => _newChatSwipeProgress = 1);
+
+    Future<void>.delayed(const Duration(milliseconds: 320), () {
+      if (mounted) setState(() => _newChatSwipeProgress = 0);
+    });
   }
 
-  void _trackMobileGestureUp(PointerEvent event) {
-    if (event.pointer != _mobileGesturePointer) return;
-    final start = _mobileGestureStart;
-    final delta = event.localPosition - (start ?? event.localPosition);
-    _mobileGesturePointer = null;
-    _mobileGestureStart = null;
-    if (start == null || !mounted) return;
-    if (start.dy < 100 && delta.dy > 96 && delta.dy > delta.dx.abs() * 1.25) {
-      HapticFeedback.selectionClick();
-      _startNewChat();
-    } else if (start.dx < 28 &&
-        delta.dx > 96 &&
-        delta.dx > delta.dy.abs() * 1.25) {
-      HapticFeedback.selectionClick();
-      final scaffold = _scaffoldKey.currentState;
-      if (scaffold != null && !scaffold.isDrawerOpen) scaffold.openDrawer();
-    }
-  }
-
-  void _cancelMobileGesture(PointerCancelEvent event) {
-    if (event.pointer != _mobileGesturePointer) return;
-    _mobileGesturePointer = null;
-    _mobileGestureStart = null;
+  void _onNewChatSwipeCancel() {
+    _newChatSwipeTracking = false;
+    if (mounted) setState(() => _newChatSwipeProgress = 0);
   }
 
   void _onChatDeleted(ChatSession chat) {
@@ -2377,11 +2380,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     onNotificationsTap: _openNotifications,
                   ),
                   Expanded(
-                    child: Listener(
+                    child: GestureDetector(
                       behavior: HitTestBehavior.translucent,
-                      onPointerDown: _trackMobileGestureDown,
-                      onPointerUp: _trackMobileGestureUp,
-                      onPointerCancel: _cancelMobileGesture,
+                      onHorizontalDragStart: _onNewChatSwipeStart,
+                      onHorizontalDragUpdate: _onNewChatSwipeUpdate,
+                      onHorizontalDragEnd: _onNewChatSwipeEnd,
+                      onHorizontalDragCancel: _onNewChatSwipeCancel,
                       child: Stack(
                         children: [
                           Positioned.fill(
@@ -2448,6 +2452,110 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     },
                                   ),
                           ),
+                          if (_newChatSwipeProgress > 0.02)
+                            Positioned(
+                              top: 10,
+                              left: 12,
+                              right: 12,
+                              child: IgnorePointer(
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 320,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        14,
+                                        10,
+                                        14,
+                                        9,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: palette.surface,
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: palette.border,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.16,
+                                            ),
+                                            blurRadius: 18,
+                                            offset: const Offset(0, 6),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                LucideIcons.messageSquare,
+                                                size: 15,
+                                                color: palette.accent,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                'Chat',
+                                                style: TextStyle(
+                                                  color: palette.textSecondary,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                    ),
+                                                child: Container(
+                                                  width: 1,
+                                                  height: 15,
+                                                  color: palette.border,
+                                                ),
+                                              ),
+                                              Text(
+                                                'Crear nuevo chat',
+                                                style: TextStyle(
+                                                  color: palette.textPrimary,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Icon(
+                                                LucideIcons.arrowRight,
+                                                size: 15,
+                                                color: palette.accent,
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 8),
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                            child: LinearProgressIndicator(
+                                              value: _newChatSwipeProgress,
+                                              minHeight: 3,
+                                              backgroundColor: palette.border,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    palette.accent,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                           if (!_hasNoCredits &&
                               !_isLoadingHistory &&
                               _messages.isEmpty)
@@ -2605,7 +2713,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       _isLoadingHistory ||
                       isMobile)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(10, 8, 10, isMobile ? 8 : 0),
+                      padding: EdgeInsets.fromLTRB(
+                        isMobile ? 20 : 10,
+                        8,
+                        isMobile ? 20 : 10,
+                        isMobile ? 8 : 0,
+                      ),
                       child: composerBar,
                     ),
                 ],
@@ -2642,7 +2755,7 @@ class _TopBar extends ConsumerWidget {
     final desktop = MediaQuery.sizeOf(context).width >= 900;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB( desktop ? 18 : 12, desktop ? 12 : 10, desktop ? 18 : 12, 8),
+      padding: EdgeInsets.fromLTRB(desktop ? 18 : 12, desktop ? 12 : 10, desktop ? 18 : 12, 8),
       child: Row(
         children: [
           if (desktop) ...[
