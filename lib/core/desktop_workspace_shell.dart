@@ -72,26 +72,52 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
               child: InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(12),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  width: 44,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? scheme.primary.withValues(alpha: 0.13)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: selected
-                          ? scheme.primary.withValues(alpha: 0.23)
-                          : Colors.transparent,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      width: 44,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? scheme.primary.withValues(alpha: 0.13)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: selected
+                              ? scheme.primary.withValues(alpha: 0.23)
+                              : Colors.transparent,
+                        ),
+                      ),
+                      child: Icon(
+                        icon,
+                        size: 19,
+                        color: selected
+                            ? scheme.primary
+                            : foreground.withValues(alpha: 0.68),
+                      ),
                     ),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 19,
-                    color: selected ? scheme.primary : foreground.withValues(alpha: 0.68),
-                  ),
+                    const SizedBox(height: 3),
+                    SizedBox(
+                      width: 66,
+                      height: 13,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: selected
+                              ? scheme.primary
+                              : foreground.withValues(alpha: 0.62),
+                          fontSize: 8.5,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                          letterSpacing: -0.1,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -112,7 +138,7 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
           Material(
             color: Theme.of(context).colorScheme.surface,
             child: Container(
-              width: 64,
+              width: 72,
               decoration: BoxDecoration(
                 border: Border(right: BorderSide(color: line)),
               ),
