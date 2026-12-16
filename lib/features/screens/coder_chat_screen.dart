@@ -2785,6 +2785,20 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
               style: TextStyle(color: palette.textPrimary, fontSize: 12),
             ),
           ),
+          if (_hasCompletedCoderTurn)
+            IconButton(
+              tooltip: _showDesktopEditor ? 'Ocultar editor' : 'Mostrar editor',
+              onPressed: () => setState(
+                () => _showDesktopEditor = !_showDesktopEditor,
+              ),
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                LucideIcons.code2,
+                color: _showDesktopEditor
+                    ? palette.accent
+                    : palette.textSecondary,
+              ),
+            ),
         ],
       ),
     );
