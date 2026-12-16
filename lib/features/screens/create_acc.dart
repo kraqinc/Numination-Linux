@@ -162,7 +162,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         ),
                       ),
                       const SizedBox(height: 9),
-                      const Text(
+                      Text(
                         'Únete a Numination en unos segundos',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 15, color: _muted),
@@ -252,7 +252,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                                   height: 22,
                                   child: NumiLoadingAnimation(),
                                 )
-                              : const Text(
+                              : Text(
                                   'Crear cuenta',
                                   style: TextStyle(
                                     fontSize: 15,
@@ -266,7 +266,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         onTap: _isLoading
                             ? null
                             : () => Navigator.of(context).pop(),
-                        child: const Text.rich(
+                        child: Text.rich(
                           TextSpan(
                             style: TextStyle(fontSize: 14, color: _muted),
                             children: [
@@ -284,7 +284,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Text(
+                      Text(
                         'Al crear una cuenta, aceptas los Términos de uso y la Política de privacidad de Numination.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -326,7 +326,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
       cursorColor: _navy,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           color: _muted,
           fontSize: 15,
           fontWeight: FontWeight.w400,
@@ -352,7 +352,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: _line),
+          borderSide: BorderSide(color: _line),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
@@ -360,7 +360,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: _line),
+          borderSide: BorderSide(color: _line),
         ),
       ),
     );
