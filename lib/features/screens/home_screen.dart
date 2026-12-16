@@ -2224,10 +2224,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final palette = ref.watch(appPaletteProvider);
-    final isMobile =
-        Platform.isWindows ||
-        Platform.isLinux ||
-        MediaQuery.sizeOf(context).width < 700;
+    final isDesktop =
+        (Platform.isWindows || Platform.isLinux || Platform.isMacOS) &&
+        MediaQuery.sizeOf(context).width >= 900;
+    final isMobile = !isDesktop;
     final english = AppErrorMessages.isEnglish;
     final email = auth is AuthAuthenticated ? auth.email : '';
 
@@ -2243,7 +2243,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       onSelectChat: _openChat,
       onNewChat: _startNewChat,
       onChatDeleted: _onChatDeleted,
-      desktopSidebar: false,
+      desktopSidebar: isDesktop,
     );
 
     ref.listen(aiModesControllerProvider, (previous, next) {
@@ -2352,6 +2352,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       body: SafeArea(
         child: Row(
           children: [
+            if (isDesktop) ...[
+              SizedBox(width: 264, child: appDrawer),
+              VerticalDivider(width: 1, thickness: 1, color: palette.border),
+            ],
             Expanded(
               child: Column(
                 children: [
@@ -2718,10 +2722,7 @@ class _TopBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = ref.watch(appPaletteProvider);
-    final desktop =
-        MediaQuery.sizeOf(context).width >= 1100 &&
-        !Platform.isWindows &&
-        !Platform.isLinux;
+    final desktop = MediaQuery.sizeOf(context).width >= 900;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
