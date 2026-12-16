@@ -215,7 +215,6 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     _generationToken?.cancel();
     _speech.stop();
     _messageController.dispose();
-    if (_messageFocusNode.hasFocus) _messageFocusNode.unfocus();
     _messageFocusNode.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -3943,7 +3942,11 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                     ? 0
                     : selectedMobileDestinationIndex,
                 onDestinationSelected: (index) {
-                  if (!mounted) return;
+                  if (!mounted ||
+                      index < 0 ||
+                      index >= mobileDestinationTabs.length) {
+                    return;
+                  }
                   FocusManager.instance.primaryFocus?.unfocus();
                   setState(
                     () => _mobileCoderTab = mobileDestinationTabs[index],
