@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -40,11 +41,6 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
   bool _banned = false;
   String? _errorText;
 
-  static const _bg = Color(0xFFF7F9F8);
-  static const _navy = Color(0xFF16325C);
-  static const _ink = Color(0xFF111111);
-  static const _muted = Color(0xFF8A8A8A);
-  static const _line = Color(0xFFD4D4D4);
 
   @override
   void initState() {
@@ -183,6 +179,45 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
     await Supabase.instance.client.auth.signOut();
   }
 
+  Widget _buildBrand() {
+    return RichText(
+      text: const TextSpan(
+        style: TextStyle(
+          fontSize: 29,
+          height: 1,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -1.1,
+        ),
+        children: [
+          TextSpan(
+            text: 'Numi',
+            style: TextStyle(color: Color(0xFFF3F3F3)),
+          ),
+          TextSpan(
+            text: 'nation',
+            style: TextStyle(color: Color(0xFF8957E5)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openLegalUrl(String url) async {
+    try {
+      final opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened && mounted) {
+        setState(() => _errorText = 'No se pudo abrir el documento.');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _errorText = 'No se pudo abrir el documento.');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -192,21 +227,47 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
         _signOut();
       },
       child: Scaffold(
-        backgroundColor: _bg,
+        backgroundColor: const Color(0xFF10100F),
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              return SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: 480,
-                      minHeight: constraints.maxHeight,
-                    ),
-                    child: _banned ? _bannedBody() : _confirmBody(),
+              return Stack(
+                children: [
+                  Positioned(
+                    top: 25,
+                    left: 25,
+                    child: _buildBrand(),
                   ),
-                ),
+                  Positioned.fill(
+                    child: LayoutBuilder(
+                      builder: (context, bodyConstraints) {
+                        final titleSize = (bodyConstraints.maxWidth * 0.075)
+                            .clamp(36.0, 54.0)
+                            .toDouble();
+
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(24, 88, 24, 30),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: (bodyConstraints.maxHeight - 118)
+                                  .clamp(0.0, double.infinity),
+                            ),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 500,
+                                ),
+                                child: _banned
+                                    ? _bannedBody()
+                                    : _confirmBody(titleSize: titleSize),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -215,179 +276,279 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
     );
   }
 
-  Widget _confirmBody() {
+  Widget _confirmBody({required double titleSize}) {
     final canContinue = _confirmed && !_isLoading;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
-          'Confirm you\'re\n14 or older.',
+        Text(
+          'Antes de empezar',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w800,
-            height: 1.12,
-            letterSpacing: -0.6,
-            color: _ink,
+            color: const Color(0xFFF3F0EB),
+            fontFamily: 'serif',
+            fontSize: titleSize,
+            height: 1.08,
+            fontWeight: FontWeight.w400,
+            letterSpacing: -1.1,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         const Text(
-          'Si eres menor de 14 años no puedes entrar\ny tu cuenta será baneada.',
+          'Confirma este requisito para continuar a tu cuenta',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, height: 1.4, color: _muted),
-        ),
-        const SizedBox(height: 36),
-        Material(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(
-              color: _confirmed ? _navy : _line,
-              width: _confirmed ? 1.6 : 1,
-            ),
-          ),
-          child: InkWell(
-            onTap: _isLoading
-                ? null
-                : () => setState(() => _confirmed = !_confirmed),
-            borderRadius: BorderRadius.circular(20),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 18, 16),
-              child: Row(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: _confirmed ? _navy : Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: _confirmed ? _navy : const Color(0xFFB8B8B8),
-                        width: 1.4,
-                      ),
-                    ),
-                    child: _confirmed
-                        ? const Icon(Icons.check, size: 16, color: Colors.white)
-                        : null,
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Text(
-                      'Confirmo que tengo 14 años o más',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                        color: _ink,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          style: TextStyle(
+            color: Color(0xFF999693),
+            fontSize: 15,
+            height: 1.45,
           ),
         ),
-        if (_errorText != null) ...[
-          const SizedBox(height: 10),
-          Text(
-            _errorText!,
-            style: const TextStyle(color: Color(0xFFC23B3B), fontSize: 13),
-          ),
-        ],
-        const SizedBox(height: 16),
-        SizedBox(
+        const SizedBox(height: 38),
+        Container(
           width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: canContinue ? _onContinue : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _navy,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: _navy.withValues(alpha: 0.28),
-              disabledForegroundColor: Colors.white.withValues(alpha: 0.85),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
+          padding: const EdgeInsets.fromLTRB(23, 23, 23, 22),
+          decoration: BoxDecoration(
+            color: const Color(0xFF191919),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFF303030)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 26,
+                offset: const Offset(0, 12),
               ),
-            ),
-            child: _isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: NumiLoadingAnimation(),
-                  )
-                : const Text(
-                    'Continuar  →',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.1,
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: _isLoading
+                      ? null
+                      : () => setState(() => _confirmed = !_confirmed),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 3,
+                      horizontal: 1,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 170),
+                          curve: Curves.easeOutCubic,
+                          width: 21,
+                          height: 21,
+                          margin: const EdgeInsets.only(top: 1),
+                          decoration: BoxDecoration(
+                            color: _confirmed
+                                ? const Color(0xFFF3F0E9)
+                                : const Color(0xFF202020),
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(
+                              color: _confirmed
+                                  ? const Color(0xFFF3F0E9)
+                                  : const Color(0xFF555555),
+                              width: 1.2,
+                            ),
+                          ),
+                          child: _confirmed
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 16,
+                                  color: Color(0xFF171717),
+                                )
+                              : null,
+                        ),
+                        const SizedBox(width: 13),
+                        Expanded(
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              const Text(
+                                'Confirmo que tengo 14 años o más y acepto las ',
+                                style: TextStyle(
+                                  color: Color(0xFFAAA6A1),
+                                  fontSize: 14,
+                                  height: 1.55,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => _openLegalUrl(
+                                  'https://numination-swart.vercel.app/terminos',
+                                ),
+                                child: const Text(
+                                  'condiciones de uso',
+                                  style: TextStyle(
+                                    color: Color(0xFF8EB4E8),
+                                    fontSize: 14,
+                                    height: 1.55,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                              const Text(
+                                ' y la ',
+                                style: TextStyle(
+                                  color: Color(0xFFAAA6A1),
+                                  fontSize: 14,
+                                  height: 1.55,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => _openLegalUrl(
+                                  'https://numination-swart.vercel.app/privacidad',
+                                ),
+                                child: const Text(
+                                  'política de privacidad',
+                                  style: TextStyle(
+                                    color: Color(0xFF8EB4E8),
+                                    fontSize: 14,
+                                    height: 1.55,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                              const Text(
+                                ' de Numination.',
+                                style: TextStyle(
+                                  color: Color(0xFFAAA6A1),
+                                  fontSize: 14,
+                                  height: 1.55,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                ),
+              ),
+              if (_errorText != null) ...[
+                const SizedBox(height: 13),
+                Text(
+                  _errorText!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFFF8989),
+                    fontSize: 13,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 23),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: canContinue ? _onContinue : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFF3F0E9),
+                    foregroundColor: const Color(0xFF171717),
+                    disabledBackgroundColor: const Color(0xFF525252),
+                    disabledForegroundColor: const Color(0xFFB8B8B8),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: NumiLoadingAnimation(),
+                        )
+                      : const Text(
+                          'Confirmar y continuar',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 17),
+              Center(
+                child: GestureDetector(
+                  onTap: _isLoading ? null : _onUnderage,
+                  child: const Text(
+                    'Tengo menos de 14 años',
+                    style: TextStyle(
+                      color: Color(0xFF92908D),
+                      fontSize: 13,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 28),
-        GestureDetector(
-          onTap: _isLoading ? null : _onUnderage,
-          child: const Text(
-            'Tengo menos de 14 años',
-            style: TextStyle(
-              fontSize: 14,
-              color: _muted,
-              decoration: TextDecoration.underline,
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
       ],
     );
   }
 
   Widget _bannedBody() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          'Account\nblocked.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w800,
-            height: 1.12,
-            letterSpacing: -0.6,
-            color: _ink,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(25, 28, 25, 25),
+      decoration: BoxDecoration(
+        color: const Color(0xFF191919),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFF303030)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Cuenta bloqueada',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFFF3F0EB),
+              fontFamily: 'serif',
+              fontSize: 36,
+              fontWeight: FontWeight.w400,
+            ),
           ),
-        ),
-        const SizedBox(height: 14),
-        const Text(
-          'Esta cuenta está baneada porque se declaró\nmenor de 14 años. Numination no está\ndisponible para ti.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, height: 1.45, color: _muted),
-        ),
-        const SizedBox(height: 36),
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _signOut,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _navy,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
+          const SizedBox(height: 14),
+          const Text(
+            'Esta cuenta está bloqueada porque se declaró que su titular es menor de 14 años. Numination no está disponible para esta cuenta.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFF999693),
+              fontSize: 14,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 25),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: _signOut,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFF3F0E9),
+                foregroundColor: const Color(0xFF171717),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text(
+                'Salir',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
-            child: const Text(
-              'Salir',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+
 }
