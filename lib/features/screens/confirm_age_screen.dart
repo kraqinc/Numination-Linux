@@ -123,31 +123,42 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: const Color(0xFF191919),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xFF303030)),
+        ),
         title: const Text(
           'Esta cuenta se bloqueará',
           style: TextStyle(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: _ink,
+            color: Color(0xFFF3F0EB),
           ),
         ),
         content: const Text(
-          'Numination es solo para mayores de 14 años. Si continúas, esta cuenta quedará baneada y no podrás entrar.',
-          style: TextStyle(fontSize: 14, height: 1.4, color: _ink),
+          'Numination es solo para mayores de 14 años. Si continúas, esta cuenta quedará bloqueada y no podrás entrar.',
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: Color(0xFFAAA6A1),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar', style: TextStyle(color: _muted)),
+            child: const Text(
+              'Cancelar',
+              style: TextStyle(color: Color(0xFFAAA6A1)),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text(
               'Bloquear cuenta',
               style: TextStyle(
-                color: Color(0xFFC23B3B),
+                color: Color(0xFFFF8989),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -250,7 +261,8 @@ class _ConfirmAgeScreenState extends ConsumerState<ConfirmAgeScreen> {
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
                               minHeight: (bodyConstraints.maxHeight - 118)
-                                  .clamp(0.0, double.infinity),
+                                  .clamp(0.0, double.infinity)
+                                  .toDouble(),
                             ),
                             child: Center(
                               child: ConstrainedBox(
