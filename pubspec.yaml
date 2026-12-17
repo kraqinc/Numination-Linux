@@ -73,6 +73,7 @@ flutter:
     - assets/images/add_files.png
     - assets/images/logo/logo_n.png
     - assets/images/copy_icon.png
+    - assets/images/notebook_ysi.png
 
 flutter_launcher_icons:
   linux:
