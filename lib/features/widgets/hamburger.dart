@@ -39,6 +39,7 @@ class AppDrawer extends ConsumerStatefulWidget {
     required this.onNewChat,
     required this.onChatDeleted,
     required this.onSearchTap,
+    required this.onToggleSidebar,
     this.desktopSidebar = false,
   });
 
@@ -52,6 +53,7 @@ class AppDrawer extends ConsumerStatefulWidget {
   final VoidCallback onNewChat;
   final ValueChanged<ChatSession> onChatDeleted;
   final VoidCallback onSearchTap;
+  final VoidCallback onToggleSidebar;
   final bool desktopSidebar;
 
   @override
@@ -574,6 +576,16 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         onSelected: widget.onSelectMode,
                       ),
                     ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: english ? 'Collapse sidebar' : 'Cerrar panel',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: widget.onToggleSidebar,
+                  icon: Icon(
+                    LucideIcons.panelLeft,
+                    size: 18,
+                    color: palette.textSecondary,
                   ),
                 ),
                 IconButton(
