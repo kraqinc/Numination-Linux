@@ -648,396 +648,358 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Widget _buildDesktopLayout() {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          flex: 5,
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Color(0xFFFCFCFB),
-              border: Border(
-                right: BorderSide(color: Color(0xFFE7E9EE), width: 1),
-              ),
+        Container(
+          height: 48,
+          decoration: const BoxDecoration(
+            color: Color(0xFF141414),
+            border: Border(
+              bottom: BorderSide(color: Color(0xFF292929), width: 1),
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: _buildForm(desktop: true),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: const Text(
+                      'Numination',
+                      style: TextStyle(
+                        color: Color(0xFFF4F4F4),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
+              const Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Inicio de sesión',
+                      style: TextStyle(
+                        color: Color(0xFF8C8C8C),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
-          flex: 7,
-          child: _buildDesktopShowcase(),
+          child: Row(
+            children: [
+              Expanded(child: _buildDesktopLoginPanel()),
+              Expanded(child: _buildDesktopShowcase()),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildDesktopShowcase() {
+  Widget _buildDesktopLoginPanel() {
     return Container(
-      color: const Color(0xFFF2F5F9),
-      child: Stack(
-        clipBehavior: Clip.none,
+      color: const Color(0xFF10100F),
+      child: Column(
         children: [
-          Positioned(
-            top: -105,
-            right: -85,
-            child: Container(
-              width: 330,
-              height: 330,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFFDAE7F7).withValues(alpha: 0.62),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -130,
-            left: -100,
-            child: Container(
-              width: 360,
-              height: 360,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFFE1EAF5).withValues(alpha: 0.8),
-              ),
-            ),
-          ),
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 52,
-                vertical: 42,
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 700),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(38, 27, 24, 8),
+              child: RichText(
+                text: const TextSpan(
+                  style: TextStyle(
+                    fontSize: 40,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -1.8,
+                  ),
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.82),
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: const Color(0xFFDCE4EF)),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 15,
-                            color: Color(0xFF315F9D),
-                          ),
-                          SizedBox(width: 8),
-                          Text(
-                            'TU ESPACIO DE INTELIGENCIA ARTIFICIAL',
-                            style: TextStyle(
-                              color: Color(0xFF53647B),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                        ],
-                      ),
+                    TextSpan(
+                      text: 'Numi',
+                      style: TextStyle(color: Color(0xFFF3F3F3)),
                     ),
-                    const SizedBox(height: 26),
-                    const Text(
-                      'Tus ideas,\nhechas realidad.',
-                      style: TextStyle(
-                        color: Color(0xFF171C26),
-                        fontFamily: 'serif',
-                        fontSize: 51,
-                        height: 1.05,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: -1.6,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Piensa, crea y construye en un solo lugar. '
-                      'Conversa con Numi o convierte tus ideas en proyectos con Coder.',
-                      style: TextStyle(
-                        color: Color(0xFF687487),
-                        fontSize: 15,
-                        height: 1.65,
-                      ),
-                    ),
-                    const SizedBox(height: 38),
-                    _buildDesktopProductPreview(),
-                    const SizedBox(height: 24),
-                    const Wrap(
-                      spacing: 22,
-                      runSpacing: 12,
-                      children: [
-                        _AuthFeatureLabel(
-                          icon: Icons.chat_bubble_outline_rounded,
-                          label: 'Chat IA',
-                        ),
-                        _AuthFeatureLabel(
-                          icon: Icons.code_rounded,
-                          label: 'Coder',
-                        ),
-                        _AuthFeatureLabel(
-                          icon: Icons.graphic_eq_rounded,
-                          label: 'Numi Voice',
-                        ),
-                      ],
+                    TextSpan(
+                      text: 'nation',
+                      style: TextStyle(color: Color(0xFF8957E5)),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDesktopProductPreview() {
-    return SizedBox(
-      height: 340,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            right: 66,
-            bottom: 34,
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEFEFD),
-                borderRadius: BorderRadius.circular(21),
-                border: Border.all(color: const Color(0xFFE1E6ED)),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF27384E).withValues(alpha: 0.09),
-                    blurRadius: 34,
-                    offset: const Offset(0, 16),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    height: 43,
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: Color(0xFFE9ECF1)),
-                      ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final headingSize =
+                    (constraints.maxWidth * 0.083).clamp(37.0, 64.0).toDouble();
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(30, 12, 30, 30),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
                     ),
-                    child: Row(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _windowDot(const Color(0xFFE58A86)),
-                        const SizedBox(width: 6),
-                        _windowDot(const Color(0xFFE8C276)),
-                        const SizedBox(width: 6),
-                        _windowDot(const Color(0xFF8CC6A1)),
-                        const SizedBox(width: 14),
-                        const Text(
-                          'Numination · Chat',
-                          style: TextStyle(
-                            color: Color(0xFF7B8492),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 650),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '¿Qué vas a crear hoy?',
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: const Color(0xFFF3F0EB),
+                                fontFamily: 'serif',
+                                fontSize: headingSize,
+                                height: 1.08,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing: -1.7,
+                              ),
+                            ),
                           ),
                         ),
-                        const Spacer(),
-                        const Icon(
-                          Icons.tune_rounded,
-                          size: 16,
-                          color: Color(0xFF8792A1),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'Inicia sesión para volver a tu espacio de trabajo.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Color(0xFF999693),
+                            fontSize: 15,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 26),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 408),
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF191919),
+                              borderRadius: BorderRadius.circular(21),
+                              border: Border.all(
+                                color: const Color(0xFF303030),
+                                width: 1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.22),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 12),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                if (!_passwordStep) ...[
+                                  _desktopProviderButton(
+                                    label: 'Continuar con Google',
+                                    asset: 'assets/images/google.png',
+                                    onPressed: _onGoogleSignIn,
+                                  ),
+                                  const SizedBox(height: 9),
+                                  _desktopProviderButton(
+                                    label: 'Continuar con GitHub',
+                                    asset: 'assets/images/github.png',
+                                    onPressed: _onGithubSignIn,
+                                  ),
+                                  const SizedBox(height: 15),
+                                  Row(
+                                    children: [
+                                      const Expanded(
+                                        child: Divider(
+                                          color: Color(0xFF414141),
+                                          height: 1,
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                        ),
+                                        child: Text(
+                                          'o',
+                                          style: TextStyle(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
+                                      const Expanded(
+                                        child: Divider(
+                                          color: Color(0xFF414141),
+                                          height: 1,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 15),
+                                  _desktopTextField(password: false),
+                                ] else ...[
+                                  _desktopTextField(password: true),
+                                ],
+                                if (_errorText != null) ...[
+                                  const SizedBox(height: 11),
+                                  Text(
+                                    _errorText!,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Color(0xFFFF8989),
+                                      fontSize: 12.5,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                                if (_successText != null) ...[
+                                  const SizedBox(height: 11),
+                                  Text(
+                                    _successText!,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Color(0xFFB7D9B9),
+                                      fontSize: 12.5,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 9),
+                                SizedBox(
+                                  height: 48,
+                                  width: double.infinity,
+                                  child: ElevatedButton(
+                                    onPressed: _isLoading
+                                        ? null
+                                        : (_passwordStep
+                                            ? _signInWithPassword
+                                            : _continueDesktopWithEmail),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFFF3F0E9),
+                                      foregroundColor: const Color(0xFF171717),
+                                      disabledBackgroundColor:
+                                          const Color(0xFFB9B6B0),
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    child: _isLoading
+                                        ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Color(0xFF292929),
+                                            ),
+                                          )
+                                        : Text(
+                                            _passwordStep
+                                                ? 'Iniciar sesión'
+                                                : 'Continuar con correo electrónico',
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                                if (_passwordStep) ...[
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      TextButton(
+                                        onPressed: _isLoading
+                                            ? null
+                                            : _useAnotherEmail,
+                                        style: TextButton.styleFrom(
+                                          foregroundColor:
+                                              const Color(0xFFB8B4AF),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'Usar otro correo',
+                                          style: TextStyle(fontSize: 12),
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed:
+                                            _isLoading || _isSendingReset
+                                                ? null
+                                                : _sendPasswordReset,
+                                        style: TextButton.styleFrom(
+                                          foregroundColor:
+                                              const Color(0xFFB8B4AF),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          _isSendingReset
+                                              ? 'Enviando...'
+                                              : '¿Olvidaste tu contraseña?',
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 17),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          children: [
+                            const Text(
+                              '¿Primera vez en Numination? ',
+                              style: TextStyle(
+                                color: Color(0xFFAAA6A1),
+                                fontSize: 13,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: _isLoading
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) =>
+                                              const CreateAccountScreen(),
+                                        ),
+                                      ),
+                              child: const Text(
+                                'Crea una cuenta',
+                                style: TextStyle(
+                                  color: Color(0xFFE0A98F),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 19, 22, 17),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            children: [
-                              Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 17,
-                                color: Color(0xFF4778B5),
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Numination',
-                                style: TextStyle(
-                                  color: Color(0xFF253247),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Container(
-                              constraints: const BoxConstraints(maxWidth: 290),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 11,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEAF1FA),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: const Text(
-                                'Ayúdame a convertir esta idea en un producto.',
-                                style: TextStyle(
-                                  color: Color(0xFF34445A),
-                                  fontSize: 11,
-                                  height: 1.45,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 17),
-                          const Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              CircleAvatar(
-                                radius: 13,
-                                backgroundColor: Color(0xFFE8EEF7),
-                                child: Icon(
-                                  Icons.auto_awesome_rounded,
-                                  size: 14,
-                                  color: Color(0xFF4778B5),
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Vamos a darle estructura. Primero definimos la experiencia y después construimos cada parte.',
-                                  style: TextStyle(
-                                    color: Color(0xFF394657),
-                                    fontSize: 11,
-                                    height: 1.6,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Spacer(),
-                          Container(
-                            height: 40,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFFE3E7ED),
-                              ),
-                            ),
-                            child: const Row(
-                              children: [
-                                Icon(
-                                  Icons.add_rounded,
-                                  size: 18,
-                                  color: Color(0xFF8792A1),
-                                ),
-                                SizedBox(width: 10),
-                                Text(
-                                  'Escribe tu siguiente idea...',
-                                  style: TextStyle(
-                                    color: Color(0xFF9AA2AD),
-                                    fontSize: 10,
-                                  ),
-                                ),
-                                Spacer(),
-                                Icon(
-                                  Icons.graphic_eq_rounded,
-                                  size: 17,
-                                  color: Color(0xFF547DAF),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: Container(
-              width: 228,
-              height: 142,
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: const Color(0xFF202B3B),
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: const Color(0xFF344258)),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF26374D).withValues(alpha: 0.2),
-                    blurRadius: 28,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(
-                        Icons.code_rounded,
-                        color: Color(0xFFB7D3F2),
-                        size: 15,
-                      ),
-                      SizedBox(width: 7),
-                      Text(
-                        'Coder · app.dart',
-                        style: TextStyle(
-                          color: Color(0xFFE5EDF8),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Spacer(),
-                      Icon(
-                        Icons.more_horiz_rounded,
-                        color: Color(0xFF9EADC1),
-                        size: 16,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 17),
-                  _codePreviewLine(0.72, const Color(0xFF8FB7E7)),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 17),
-                    child: _codePreviewLine(0.84, const Color(0xFF83C9B5)),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 17),
-                    child: _codePreviewLine(0.56, const Color(0xFFC3B5E8)),
-                  ),
-                  const SizedBox(height: 8),
-                  _codePreviewLine(0.42, const Color(0xFF8FB7E7)),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -1045,23 +1007,174 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Widget _windowDot(Color color) => Container(
-    width: 8,
-    height: 8,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
+  void _continueDesktopWithEmail() {
+    if (!_showEmailForm) {
+      setState(() => _showEmailForm = true);
+    }
+    _continueWithEmail();
+  }
 
-  Widget _codePreviewLine(double widthFactor, Color color) => FractionallySizedBox(
-    widthFactor: widthFactor,
-    alignment: Alignment.centerLeft,
-    child: Container(
-      height: 5,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.78),
-        borderRadius: BorderRadius.circular(8),
+  Widget _desktopProviderButton({
+    required String label,
+    required String asset,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 47,
+      child: OutlinedButton(
+        onPressed: _isLoading ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: const Color(0xFF303030),
+          foregroundColor: const Color(0xFFF4F4F4),
+          side: const BorderSide(color: Color(0xFF424242)),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(asset, width: 19, height: 19),
+            const SizedBox(width: 11),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _desktopTextField({required bool password}) {
+    return SizedBox(
+      height: 49,
+      child: TextField(
+        controller: password ? _passwordController : _emailController,
+        focusNode: password ? _passwordFocus : _emailFocus,
+        enabled: !_isLoading,
+        obscureText: password && !_showPassword,
+        keyboardType:
+            password ? TextInputType.visiblePassword : TextInputType.emailAddress,
+        textInputAction:
+            password ? TextInputAction.done : TextInputAction.continueAction,
+        autocorrect: false,
+        enableSuggestions: !password,
+        onSubmitted: (_) => password
+            ? _signInWithPassword()
+            : _continueDesktopWithEmail(),
+        style: const TextStyle(
+          color: Color(0xFFF4F2EF),
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+        ),
+        decoration: InputDecoration(
+          hintText: password ? 'Contraseña' : 'Introduce tu correo electrónico',
+          hintStyle: const TextStyle(
+            color: Color(0xFFAAA6A1),
+            fontSize: 14,
+          ),
+          filled: true,
+          fillColor: const Color(0xFF242424),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 14,
+          ),
+          suffixIcon: password
+              ? IconButton(
+                  tooltip: _showPassword
+                      ? 'Ocultar contraseña'
+                      : 'Mostrar contraseña',
+                  onPressed: () =>
+                      setState(() => _showPassword = !_showPassword),
+                  icon: Icon(
+                    _showPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: const Color(0xFFAAA6A1),
+                    size: 19,
+                  ),
+                )
+              : null,
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Color(0xFF414141)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(
+              color: Color(0xFF8960D8),
+              width: 1.2,
+            ),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Color(0xFF414141)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopShowcase() {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFF21170F)),
+        Image.asset(
+          'assets/images/notebook_ysi.png',
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          filterQuality: FilterQuality.high,
+          errorBuilder: (context, error, stackTrace) =>
+              const ColoredBox(color: Color(0xFF21170F)),
+        ),
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x00000000),
+                  Color(0x08000000),
+                  Color(0x9E000000),
+                ],
+                stops: [0.38, 0.66, 1],
+              ),
+            ),
+          ),
+        ),
+        const Positioned(
+          left: 28,
+          right: 28,
+          bottom: 66,
+          child: Text(
+            'Todo empieza con una idea.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFFF4F0EA),
+              fontSize: 24,
+              fontWeight: FontWeight.w400,
+              letterSpacing: -0.4,
+              shadows: [
+                Shadow(
+                  color: Color(0x80000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _authOptionButton({
     required Widget icon,
