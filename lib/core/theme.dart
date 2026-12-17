@@ -1,5 +1,35 @@
 import 'package:flutter/material.dart';
 
+class _NuminationPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _NuminationPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final progress = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+
+    return FadeTransition(
+      opacity: progress,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.025),
+          end: Offset.zero,
+        ).animate(progress),
+        child: child,
+      ),
+    );
+  }
+}
+
 class AppColors {
   static const obsidian = Color(0xFF0B0B0C);
   static const panel = Color(0xFF171719);
@@ -97,6 +127,15 @@ ThemeData buildTheme(AppPalette palette) {
 
   return base.copyWith(
     visualDensity: VisualDensity.standard,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _NuminationPageTransitionsBuilder(),
+        TargetPlatform.iOS: _NuminationPageTransitionsBuilder(),
+        TargetPlatform.linux: _NuminationPageTransitionsBuilder(),
+        TargetPlatform.macOS: _NuminationPageTransitionsBuilder(),
+        TargetPlatform.windows: _NuminationPageTransitionsBuilder(),
+      },
+    ),
     materialTapTargetSize: MaterialTapTargetSize.padded,
     scaffoldBackgroundColor: palette.background,
     dividerTheme: DividerThemeData(
