@@ -21,6 +21,7 @@ import '../../core/l10n_extensions.dart';
 import '../../core/module_warmup.dart';
 import '../../core/models.dart';
 import '../../core/theme_controller.dart';
+import '../../core/theme.dart';
 import '../../core/update_service.dart';
 import '../widgets/update_bottom_sheets.dart';
 import '../widgets/ai_response.dart';
