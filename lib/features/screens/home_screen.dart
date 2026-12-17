@@ -2843,20 +2843,107 @@ class _TopBar extends ConsumerWidget {
               ),
             ),
           ],
-          if (desktop)
-            GestureDetector(
-              onTap: onGhostTap,
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Icon(
-                  LucideIcons.hatGlasses,
-                  color: palette.textPrimary.withValues(alpha: 0.8),
-                  size: 24,
+          if (desktop) ...[
+            _DesktopTopBarAction(
+              tooltip: 'Nuevo chat',
+              icon: LucideIcons.squarePen,
+              onPressed: onNewChatTap,
+              palette: palette,
+            ),
+            _DesktopTopBarAction(
+              tooltip: 'Notificaciones',
+              icon: LucideIcons.bell,
+              onPressed: onNotificationsTap,
+              palette: palette,
+            ),
+            _DesktopTopBarAction(
+              tooltip: 'Ghost Chat',
+              icon: LucideIcons.hatGlasses,
+              onPressed: onGhostTap,
+              palette: palette,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DesktopTopBarAction extends StatefulWidget {
+  const _DesktopTopBarAction({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    required this.palette,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final AppPalette palette;
+
+  @override
+  State<_DesktopTopBarAction> createState() => _DesktopTopBarActionState();
+}
+
+class _DesktopTopBarActionState extends State<_DesktopTopBarAction> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = widget.palette;
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 5),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() {
+          _hovered = false;
+          _pressed = false;
+        }),
+        child: AnimatedScale(
+          scale: _pressed ? 0.94 : (_hovered ? 1.06 : 1),
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+          child: Tooltip(
+            message: widget.tooltip,
+            child: Material(
+              color: _hovered
+                  ? palette.surfaceAlt
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: widget.onPressed,
+                onHighlightChanged: (value) =>
+                    setState(() => _pressed = value),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOutCubic,
+                  width: 42,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _hovered
+                          ? palette.border
+                          : Colors.transparent,
+                    ),
+                  ),
+                  child: Icon(
+                    widget.icon,
+                    size: 19,
+                    color: _hovered
+                        ? palette.textPrimary
+                        : palette.textSecondary,
+                  ),
                 ),
               ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
