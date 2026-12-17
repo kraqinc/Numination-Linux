@@ -647,7 +647,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Widget _buildDesktopLayout() {
+  Widget _buildDesktopLayout({required bool compact}) {
     return Column(
       children: [
         Container(
@@ -697,12 +697,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ),
         ),
         Expanded(
-          child: Row(
-            children: [
-              Expanded(child: _buildDesktopLoginPanel()),
-              Expanded(child: _buildDesktopShowcase()),
-            ],
-          ),
+          child: compact
+              ? _buildDesktopLoginPanel()
+              : Row(
+                  children: [
+                    Expanded(child: _buildDesktopLoginPanel()),
+                    Expanded(child: _buildDesktopShowcase()),
+                  ],
+                ),
         ),
       ],
     );
@@ -1218,16 +1220,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final desktopPlatform = !kIsWeb &&
+        const {
+          TargetPlatform.linux,
+          TargetPlatform.windows,
+          TargetPlatform.macOS,
+        }.contains(defaultTargetPlatform);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: desktopPlatform
+          ? const Color(0xFF10100F)
+          : Colors.white,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final desktop =
-              constraints.maxWidth >= 960 && constraints.maxHeight >= 620;
+          final compactDesktop =
+              constraints.maxWidth < 900 || constraints.maxHeight < 620;
           return SafeArea(
             child: SizedBox.expand(
-              child: desktop
-                  ? _buildDesktopLayout()
+              child: desktopPlatform
+                  ? _buildDesktopLayout(compact: compactDesktop)
                   : _buildForm(desktop: false),
             ),
           );
