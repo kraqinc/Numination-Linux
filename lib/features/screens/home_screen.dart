@@ -137,7 +137,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   String? _mentionLoadError;
   DateTime? _mentionConnectorsLoadedAt;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  bool _desktopSidebarExpanded = false;
+  bool _desktopSidebarExpanded = true;
   final FocusNode _messageFocusNode = FocusNode();
   final stt.SpeechToText _speech = stt.SpeechToText();
 
@@ -2245,6 +2245,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       onSelectChat: _openChat,
       onNewChat: _startNewChat,
       onChatDeleted: _onChatDeleted,
+      onSearchTap: _openSearch,
       desktopSidebar: isDesktop,
     );
 
@@ -2260,7 +2261,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     final Widget composerBar = Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: isDesktop ? 760 : 1080),
+        constraints: BoxConstraints(maxWidth: isDesktop ? 640 : 1080),
         child: _BottomInputBar(
           controller: _messageController,
           connectorSuggestions: _mentionConnectors,
@@ -2694,6 +2695,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                       ] else ...[
                                         const SizedBox(height: 20),
                                         composerBar,
+                                        const SizedBox(height: 18),
+                                        Wrap(
+                                          alignment: WrapAlignment.center,
+                                          spacing: 9,
+                                          runSpacing: 9,
+                                          children: _promptStarters
+                                              .take(3)
+                                              .map(
+                                                (starter) => OutlinedButton(
+                                                  onPressed: () =>
+                                                      _selectPromptStarter(
+                                                        starter,
+                                                      ),
+                                                  style: OutlinedButton.styleFrom(
+                                                    minimumSize: const Size(0, 36),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 14,
+                                                          vertical: 8,
+                                                        ),
+                                                    backgroundColor:
+                                                        palette.surface,
+                                                    foregroundColor:
+                                                        palette.textPrimary,
+                                                    side: BorderSide(
+                                                      color: palette.border,
+                                                    ),
+                                                    shape: const StadiumBorder(),
+                                                    textStyle: const TextStyle(
+                                                      fontSize: 12.5,
+                                                      fontWeight: FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    starter.label,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        ),
                                       ],
                                     ],
                                   ),
