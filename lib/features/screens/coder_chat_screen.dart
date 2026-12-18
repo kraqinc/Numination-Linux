@@ -2311,21 +2311,36 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   void _activateDesktopCode() {
     setState(() {
       _desktopCodeMode = true;
-      if (_desktopSelectedFile == null) {
-        for (final file in _files) {
-          if (!file.isDirectory) {
-            _desktopSelectedFile = file;
-            break;
+      final changedFiles = _files
+          .where(
+            (file) => !file.isDirectory && _lastChangedPaths.contains(file.path),
+          )
+          .toList(growable: false);
+      if (changedFiles.isNotEmpty) {
+        for (final file in changedFiles) {
+          if (!_desktopOpenFiles.any((item) => item.path == file.path)) {
+            _desktopOpenFiles.add(file);
           }
         }
-      }
-      final selected = _desktopSelectedFile;
-      if (selected != null &&
-          !_desktopOpenFiles.any((item) => item.id == selected.id)) {
-        _desktopOpenFiles.add(selected);
+        _desktopSelectedFile = changedFiles.first;
+      } else {
+        if (_desktopSelectedFile == null) {
+          for (final file in _files) {
+            if (!file.isDirectory) {
+              _desktopSelectedFile = file;
+              break;
+            }
+          }
+        }
+        final selected = _desktopSelectedFile;
+        if (selected != null &&
+            !_desktopOpenFiles.any((item) => item.path == selected.path)) {
+          _desktopOpenFiles.add(selected);
+        }
       }
     });
   }
+
 
   void _closeDesktopFile(FileItem file) {
     setState(() {
