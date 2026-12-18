@@ -832,19 +832,17 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
                 final cardWidth = (constraints.maxWidth - 56 - (columns - 1) * 16) / columns;
                 return ListView(padding: const EdgeInsets.fromLTRB(28, 12, 28, 30), children: [
                   Text('Conecta tus herramientas externas', style: TextStyle(color: palette.textPrimary, fontSize: 24, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text('$connectedCount conectados', style: TextStyle(color: palette.textSecondary, fontSize: 12)),
                   const SizedBox(height: 6),
                   Text('Da a Numination contexto directo para trabajar con tus servicios.', style: TextStyle(color: palette.textSecondary, fontSize: 14)),
                   const SizedBox(height: 22),
-                  Row(children: [
-                    SizedBox(width: constraints.maxWidth > 680 ? 360 : constraints.maxWidth, child: TextField(
-                      controller: _searchController,
-                      onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
-                      style: TextStyle(color: palette.textPrimary),
-                      decoration: InputDecoration(hintText: 'Buscar conectores...', prefixIcon: const Icon(LucideIcons.search, size: 19), filled: true, fillColor: palette.surface, contentPadding: const EdgeInsets.symmetric(vertical: 13), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: palette.border)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: palette.border))),
-                    )),
-                    const Spacer(),
-                    Text('$connectedCount conectados', style: TextStyle(color: palette.textSecondary, fontSize: 12)),
-                  ]),
+                  SizedBox(width: double.infinity, child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+                    style: TextStyle(color: palette.textPrimary),
+                    decoration: InputDecoration(hintText: 'Buscar conectores...', prefixIcon: const Icon(LucideIcons.search, size: 19), filled: true, fillColor: palette.surface, contentPadding: const EdgeInsets.symmetric(vertical: 13), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: palette.border)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: palette.border))),
+                  )),
                   const SizedBox(height: 16),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     _ConnectorFilter(label: 'Todos', selected: _category == 'all', onTap: () => setState(() => _category = 'all'), palette: palette),
