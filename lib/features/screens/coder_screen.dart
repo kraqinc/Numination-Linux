@@ -96,24 +96,23 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
     if (_isPickingKnowledgeFiles || _isCreating) return;
     setState(() => _isPickingKnowledgeFiles = true);
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        withData: true,
+      final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: _allowedKnowledgeExtensions.toList(),
       );
-      if (!mounted || result == null) return;
+      if (!mounted || result.isEmpty) return;
       final merged = <String, PlatformFile>{
         for (final file in _knowledgeFiles) file.name: file,
       };
       final rejected = <String>[];
-      for (final file in result.files) {
+      for (final file in result) {
         final extension = (file.extension ?? '').toLowerCase();
         if (!_allowedKnowledgeExtensions.contains(extension)) {
           rejected.add(file.name);
           continue;
         }
-        if (file.size > 1024 * 1024) {
+        final fileLength = await file.length();
+        if (fileLength > 1024 * 1024) {
           rejected.add(file.name + ' (supera 1 MB)');
           continue;
         }
@@ -147,11 +146,7 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
   }
 
   Future<String> _readKnowledgeFile(PlatformFile file) async {
-    final bytes = file.bytes ??
-        (file.path != null ? await File(file.path!).readAsBytes() : null);
-    if (bytes == null) {
-      throw Exception('No se pudieron leer los datos de ' + file.name + '.');
-    }
+    final bytes = await file.readAsBytes();
     return utf8.decode(bytes, allowMalformed: false);
   }
 
@@ -733,7 +728,7 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
                                           ),
                                         ),
                                         Text(
-                                          (file.size / 1024).toStringAsFixed(0) + ' KB',
+                                          (file.extension ?? 'Referencia').toUpperCase(),
                                           style: TextStyle(
                                             color: palette.textSecondary,
                                             fontSize: 10,
@@ -909,6 +904,8 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
     );
   }
 
+
+}
 
 class _DashedOutlinePainter extends CustomPainter {
   const _DashedOutlinePainter({
