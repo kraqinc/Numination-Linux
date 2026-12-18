@@ -2256,9 +2256,11 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     setState(() {
       _desktopCodeMode = true;
       if (_desktopSelectedFile == null) {
-        final first = _files.where((file) => !file.isDirectory).firstOrNull;
-        if (first != null) {
-          _desktopSelectedFile = first;
+        for (final file in _files) {
+          if (!file.isDirectory) {
+            _desktopSelectedFile = file;
+            break;
+          }
         }
       }
       final selected = _desktopSelectedFile;
@@ -2616,7 +2618,20 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                       Container(width: 1, color: palette.border),
                       SizedBox(
                         width: previewWidth,
-                        child: _buildDesktopPreviewPanel(palette, previewState),
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: 48,
+                              child: _buildDesktopPreviewToolbar(palette),
+                            ),
+                            Expanded(
+                              child: _buildDesktopPreviewPanel(
+                                palette,
+                                previewState,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ],
@@ -2791,19 +2806,24 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                     ),
                   ),
           ),
-          Container(width: 1, height: 48, color: palette.border),
-          SizedBox(
-            width: _desktopPreviewHeaderWidth(context),
-            child: _buildDesktopPreviewToolbar(palette),
-          ),
+          if (!_desktopCodeMode)
+            IconButton(
+              tooltip: _showDesktopExplorer ? 'Ocultar archivos' : 'Mostrar archivos',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => setState(
+                () => _showDesktopExplorer = !_showDesktopExplorer,
+              ),
+              icon: Icon(
+                _showDesktopExplorer
+                    ? LucideIcons.panelLeftClose
+                    : LucideIcons.panelLeftOpen,
+                size: 17,
+                color: palette.textSecondary,
+              ),
+            ),
         ],
       ),
     );
-  }
-
-  double _desktopPreviewHeaderWidth(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    return (width * .27).clamp(250.0, 410.0).toDouble();
   }
 
   Widget _buildDesktopFileTabs(AppPalette palette) {
@@ -2996,7 +3016,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   Widget _buildDesktopCodeStatus(AppPalette palette) {
     final file = _desktopSelectedFile;
     final extension = file?.path.split('.').last.toUpperCase() ?? 'TEXT';
-    final isDirty = file != null && _lastChangedPaths.contains(file.path);
+    final hasLocalChanges = file != null && _lastChangedPaths.contains(file.path);
     return Container(
       height: 29,
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -3012,8 +3032,8 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
           ),
           const SizedBox(width: 12),
           Text(
-            isDirty ? 'Cambios sin guardar' : '0 errores',
-            style: TextStyle(color: isDirty ? const Color(0xFFFFC857) : palette.textSecondary, fontSize: 10),
+            hasLocalChanges ? 'Cambios detectados' : 'Listo',
+            style: TextStyle(color: hasLocalChanges ? const Color(0xFFFFC857) : palette.textSecondary, fontSize: 10),
           ),
           const Spacer(),
           if (_hasChanges)
