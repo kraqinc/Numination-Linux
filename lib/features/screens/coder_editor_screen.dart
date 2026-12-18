@@ -116,6 +116,9 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
   @override
   void dispose() {
     _autoSaveTimer?.cancel();
+    if (_dirty && !_saving) {
+      unawaited(_persistOnDispose(_controller.text));
+    }
     _controller.removeListener(_handleCodeChanged);
     _controller.dispose();
     _undoController.removeListener(_refreshUndoState);
@@ -273,6 +276,18 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
     content: content,
     parentId: widget.file.parentId,
   );
+
+  Future<void> _persistOnDispose(String content) async {
+    try {
+      final response = await ApiClient.put(
+        '/projects/${Uri.encodeComponent(widget.projectId)}/files/${Uri.encodeComponent(widget.file.id)}',
+        {'content': content},
+      );
+      ApiClient.decode(response);
+    } catch (_) {
+      // The normal autosave owns visible error reporting; disposal is best effort.
+    }
+  }
 
   Future<bool> _save({bool silent = false}) async {
     if (_saving) return false;
