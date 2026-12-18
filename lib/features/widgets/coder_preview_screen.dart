@@ -160,10 +160,12 @@ class CoderPreviewScreen extends StatefulWidget {
     super.key,
     required this.previewUrl,
     required this.projectName,
+    this.embedded = false,
   });
 
   final String previewUrl;
   final String projectName;
+  final bool embedded;
 
   @override
   State<CoderPreviewScreen> createState() => _CoderPreviewScreenState();
@@ -538,7 +540,7 @@ class _CoderPreviewScreenState extends State<CoderPreviewScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFF080A0C),
-      appBar: AppBar(
+      appBar: widget.embedded ? null : AppBar(
         titleSpacing: 4,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
