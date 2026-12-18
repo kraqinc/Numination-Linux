@@ -945,7 +945,6 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
             ),
           ),
         ),
-      ),
     );
     return Theme(
       data: buildTheme(palette),
