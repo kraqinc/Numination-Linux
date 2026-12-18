@@ -13,7 +13,6 @@ import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../core/theme_controller.dart';
 import 'coder_chat_screen.dart';
-import '../widgets/numi_loading_animation.dart';
 
 class CoderScreen extends ConsumerStatefulWidget {
   const CoderScreen({super.key, this.createNew = false, this.initialPrompt});
@@ -120,13 +119,16 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
         }
         merged[file.name] = file;
       }
+      if (merged.length > 8) {
+        rejected.add('Límite máximo: 8 archivos por proyecto');
+      }
       setState(() {
         _knowledgeFiles
           ..clear()
           ..addAll(merged.values.take(8));
         _errorText = rejected.isEmpty
             ? null
-            : 'No se añadieron algunos archivos. Se admiten archivos de texto y código de hasta 1 MB.';
+            : 'No se añadieron algunos archivos. Se admiten archivos de texto y código de hasta 1 MB. ' + rejected.join(', ');
       });
     } catch (error) {
       if (mounted) {
