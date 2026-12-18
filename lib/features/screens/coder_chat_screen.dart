@@ -2645,124 +2645,177 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   }
 
   Widget _buildDesktopTopBar(AppPalette palette) {
-    return Container(
-      height: 58,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: palette.background,
-        border: Border(bottom: BorderSide(color: palette.border)),
-      ),
-      child: Row(
-        children: [
-          TextButton.icon(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(LucideIcons.arrowLeft, size: 17),
-            label: const Text('Volver a chat'),
-            style: TextButton.styleFrom(
-              foregroundColor: palette.textPrimary,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 880;
+        return Container(
+          height: 58,
+          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 16),
+          decoration: BoxDecoration(
+            color: palette.background,
+            border: Border(bottom: BorderSide(color: palette.border)),
           ),
-          const SizedBox(width: 10),
-          Container(width: 1, height: 24, color: palette.border),
-          const SizedBox(width: 10),
-          PopupMenuButton<String>(
-            tooltip: 'Opciones del proyecto',
-            onSelected: (value) {
-              switch (value) {
-                case 'files':
-                  setState(() => _showDesktopExplorer = !_showDesktopExplorer);
-                  break;
-                case 'refresh':
-                  unawaited(_loadFiles());
-                  break;
-                case 'projects':
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ProjectsScreen(),
-                    ),
-                  );
-                  break;
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'files', child: Text('Mostrar u ocultar archivos')),
-              PopupMenuItem(value: 'refresh', child: Text('Actualizar archivos')),
-              PopupMenuDivider(),
-              PopupMenuItem(value: 'projects', child: Text('Ver proyectos')),
-            ],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(LucideIcons.menu, size: 18),
-                  const SizedBox(width: 10),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 230),
-                    child: Text(
-                      widget.projectName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: palette.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+          child: Row(
+            children: [
+              if (compact)
+                IconButton(
+                  tooltip: 'Volver a chat',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                )
+              else
+                TextButton.icon(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(LucideIcons.arrowLeft, size: 17),
+                  label: const Text('Volver a chat'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: palette.textPrimary,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  const SizedBox(width: 5),
-                  Icon(LucideIcons.chevronDown, size: 15, color: palette.textSecondary),
+                ),
+              const SizedBox(width: 7),
+              Container(width: 1, height: 24, color: palette.border),
+              const SizedBox(width: 8),
+              PopupMenuButton<String>(
+                tooltip: 'Opciones del proyecto',
+                onSelected: (value) {
+                  switch (value) {
+                    case 'files':
+                      setState(() => _showDesktopExplorer = !_showDesktopExplorer);
+                      break;
+                    case 'refresh':
+                      unawaited(_loadFiles());
+                      break;
+                    case 'projects':
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ProjectsScreen(),
+                        ),
+                      );
+                      break;
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'files', child: Text('Mostrar u ocultar archivos')),
+                  PopupMenuItem(value: 'refresh', child: Text('Actualizar archivos')),
+                  PopupMenuDivider(),
+                  PopupMenuItem(value: 'projects', child: Text('Ver proyectos')),
                 ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(LucideIcons.menu, size: 18),
+                      const SizedBox(width: 9),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: compact ? 128 : 230),
+                        child: Text(
+                          widget.projectName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(LucideIcons.chevronDown, size: 15, color: palette.textSecondary),
+                    ],
+                  ),
+                ),
               ),
-            ),
+              const Spacer(),
+              _DesktopModeSwitch(
+                codeSelected: _desktopCodeMode,
+                palette: palette,
+                width: compact ? 164 : 196,
+                onCode: _activateDesktopCode,
+                onChat: () => setState(() => _desktopCodeMode = false),
+              ),
+              const Spacer(),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF35C779),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              if (!compact) ...[
+                const SizedBox(width: 8),
+                Text(
+                  'En vivo',
+                  style: TextStyle(color: palette.textSecondary, fontSize: 12),
+                ),
+              ],
+              SizedBox(width: compact ? 5 : 12),
+              if (compact)
+                PopupMenuButton<String>(
+                  tooltip: 'Más acciones',
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'diff':
+                        _openChangesDiff();
+                        break;
+                      case 'undo':
+                        _undoChanges();
+                        break;
+                      case 'download':
+                        _downloadProject();
+                        break;
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'diff',
+                      enabled: _pendingChangeProposal != null || _hasChanges,
+                      child: const Text('Diferencias'),
+                    ),
+                    PopupMenuItem(
+                      value: 'undo',
+                      enabled: _hasChanges,
+                      child: const Text('Deshacer cambios'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'download',
+                      child: Text('Descargar proyecto'),
+                    ),
+                  ],
+                  icon: const Icon(LucideIcons.ellipsis, size: 19),
+                )
+              else ...[
+                IconButton(
+                  tooltip: 'Diferencias',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _pendingChangeProposal != null || _hasChanges
+                      ? _openChangesDiff
+                      : null,
+                  icon: const Icon(LucideIcons.gitCompareArrows, size: 18),
+                ),
+                IconButton(
+                  tooltip: AppLocale.t('undo_changes'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _hasChanges ? _undoChanges : null,
+                  icon: const Icon(LucideIcons.undo2, size: 18),
+                ),
+                IconButton(
+                  tooltip: AppLocale.t('download_project_zip'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _downloadProject,
+                  icon: const Icon(LucideIcons.download, size: 18),
+                ),
+              ],
+            ],
           ),
-          const Spacer(),
-          _DesktopModeSwitch(
-            codeSelected: _desktopCodeMode,
-            palette: palette,
-            onCode: _activateDesktopCode,
-            onChat: () => setState(() => _desktopCodeMode = false),
-          ),
-          const Spacer(),
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: Color(0xFF35C779),
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            'En vivo',
-            style: TextStyle(color: palette.textSecondary, fontSize: 12),
-          ),
-          const SizedBox(width: 18),
-          IconButton(
-            tooltip: 'Diferencias',
-            visualDensity: VisualDensity.compact,
-            onPressed: _pendingChangeProposal != null || _hasChanges
-                ? _openChangesDiff
-                : null,
-            icon: const Icon(LucideIcons.gitCompareArrows, size: 18),
-          ),
-          IconButton(
-            tooltip: AppLocale.t('undo_changes'),
-            visualDensity: VisualDensity.compact,
-            onPressed: _hasChanges ? _undoChanges : null,
-            icon: const Icon(LucideIcons.undo2, size: 18),
-          ),
-          IconButton(
-            tooltip: AppLocale.t('download_project_zip'),
-            visualDensity: VisualDensity.compact,
-            onPressed: _downloadProject,
-            icon: const Icon(LucideIcons.download, size: 18),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
+
 
   Widget _buildDesktopContentBar(AppPalette palette) {
     return SizedBox(
@@ -5080,12 +5133,14 @@ class _DesktopModeSwitch extends StatelessWidget {
     required this.palette,
     required this.onCode,
     required this.onChat,
+    this.width = 196,
   });
 
   final bool codeSelected;
   final AppPalette palette;
   final VoidCallback onCode;
   final VoidCallback onChat;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -5134,7 +5189,7 @@ class _DesktopModeSwitch extends StatelessWidget {
     }
 
     return Container(
-      width: 196,
+      width: width,
       height: 36,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
