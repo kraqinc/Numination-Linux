@@ -48,7 +48,12 @@ bool _isDesktopCoder(BuildContext context) {
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
-  return !phonePlatform && MediaQuery.sizeOf(context).width >= 1100;
+  final desktopPlatform =
+      defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.linux ||
+      defaultTargetPlatform == TargetPlatform.macOS;
+  return desktopPlatform ||
+      (!phonePlatform && MediaQuery.sizeOf(context).width >= 1100);
 }
 
 class CoderPreviewState {
