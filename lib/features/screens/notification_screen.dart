@@ -25,6 +25,17 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
   bool _busy = false;
   String? _error;
   int _unread = 0;
+  String _filter = 'all';
+
+  List<Map<String, dynamic>> get _visibleItems => _items.where((item) {
+    final isRead = item['read'] == true;
+    final type = item['type']?.toString().toUpperCase() ?? '';
+    return switch (_filter) {
+      'unread' => !isRead,
+      'projects' => type.contains('PROJECT'),
+      _ => true,
+    };
+  }).toList(growable: false);
 
   @override
   void initState() {
@@ -238,6 +249,23 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
             ],
           ],
         ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(54),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+              child: Row(children: [
+                _NotificationFilter(label: 'Todas', selected: _filter == 'all', onTap: () => setState(() => _filter = 'all'), palette: palette),
+                const SizedBox(width: 8),
+                _NotificationFilter(label: 'No leídas', selected: _filter == 'unread', onTap: () => setState(() => _filter = 'unread'), palette: palette),
+                const SizedBox(width: 8),
+                _NotificationFilter(label: 'Proyectos', selected: _filter == 'projects', onTap: () => setState(() => _filter = 'projects'), palette: palette),
+              ]),
+            ),
+          ),
+        ),
         actions: [
           if (widget.desktopSheet)
             IconButton(
@@ -291,7 +319,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
             : RefreshIndicator(
                 key: const ValueKey('feed'),
                 onRefresh: _load,
-                child: _items.isEmpty
+                child: _visibleItems.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: [
@@ -303,7 +331,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            'Todo al día',
+                            _filter == 'all' ? 'Todo al día' : 'Sin resultados',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: palette.textPrimary,
@@ -313,7 +341,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Aquí aparecerán los avisos reales de tu cuenta y tus proyectos.',
+                            _filter == 'all' ? 'Aquí aparecerán los avisos reales de tu cuenta y tus proyectos.' : 'No hay notificaciones que coincidan con este filtro.',
                             textAlign: TextAlign.center,
                             style: TextStyle(color: palette.textSecondary),
                           ),
@@ -322,10 +350,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
-                        itemCount: _items.length,
+                        itemCount: _visibleItems.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 9),
                         itemBuilder: (context, index) {
-                          final item = _items[index];
+                          final item = _visibleItems[index];
                           final read = item['read'] == true;
                           final title =
                               item['title']?.toString() ?? 'Notificación';
@@ -463,4 +491,28 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
       ),
     );
   }
+}
+
+
+class _NotificationFilter extends StatelessWidget {
+  const _NotificationFilter({required this.label, required this.selected, required this.onTap, required this.palette});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected ? palette.textPrimary : palette.surface,
+    borderRadius: BorderRadius.circular(24),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: selected ? palette.textPrimary : palette.border)),
+        child: Text(label, style: TextStyle(color: selected ? palette.background : palette.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+      ),
+    ),
+  );
 }
