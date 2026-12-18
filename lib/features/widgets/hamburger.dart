@@ -145,7 +145,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       final size = MediaQuery.sizeOf(navigator.context);
       const sidebarWidth = 264.0;
       final width = size.width > 700 ? size.width - sidebarWidth : size.width;
-      final height = size.height;
+      final height = size.height - MediaQuery.paddingOf(navigator.context).vertical;
 
       showDialog<void>(
         context: navigator.context,
