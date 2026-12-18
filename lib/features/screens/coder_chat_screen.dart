@@ -3383,17 +3383,12 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   }
 
   Widget _buildDesktopFilesPane(AppPalette palette) {
-    final maxTreeHeight = (MediaQuery.sizeOf(context).height * 0.34)
-        .clamp(140.0, 300.0)
-        .toDouble();
-
     return Material(
       color: palette.surface,
       child: Container(
         decoration: BoxDecoration(
           color: palette.surface,
           border: Border.all(color: palette.border),
-          borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3401,7 +3396,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
             SizedBox(
               height: 46,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 13),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
                     Icon(
@@ -3412,7 +3407,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Files',
+                        'FILES',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -3430,38 +3425,39 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                         fontSize: 11,
                       ),
                     ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      tooltip: 'Actualizar archivos',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _loadingFiles ? null : _loadFiles,
+                      icon: const Icon(LucideIcons.refreshCw, size: 14),
+                    ),
                   ],
                 ),
               ),
             ),
             Divider(height: 1, color: palette.border),
-            if (_loadingFiles)
-              const SizedBox(
-                height: 52,
-                child: Center(
-                  child: NumiSkeleton(
-                    kind: NumiSkeletonKind.files,
-                    dense: true,
-                  ),
-                ),
-              )
-            else
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxTreeHeight),
-                child: ListView(
-                  shrinkWrap: true,
-                  physics: const ClampingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  children: _buildFileTree(),
-                ),
-              ),
-
-            const Spacer(),
+            Expanded(
+              child: _loadingFiles
+                  ? const Center(
+                      child: NumiSkeleton(
+                        kind: NumiSkeletonKind.files,
+                        dense: true,
+                      ),
+                    )
+                  : Scrollbar(
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        children: _buildFileTree(),
+                      ),
+                    ),
+            ),
           ],
         ),
       ),
     );
   }
+
 
   Widget _buildDesktopToolbar(AppPalette palette) {
     final projectPath = _localDirectoryPath?.trim().isNotEmpty == true
