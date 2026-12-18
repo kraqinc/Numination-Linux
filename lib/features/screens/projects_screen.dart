@@ -195,49 +195,46 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                     SizedBox(height: MediaQuery.sizeOf(context).height * .24),
                     _EmptyProjectsState(errorText: _query.isEmpty ? _errorText : 'No hay proyectos que coincidan con la búsqueda.', palette: palette),
                   ])
-                : ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
-                    itemCount: _visibleProjects.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final project = _visibleProjects[index];
-                      final expanded = _expandedProjects.contains(project.id);
-                      final chats = _chatsForProject(project);
-
-                      return _ProjectCard(
-                        project: project,
-                        chats: chats,
-                        expanded: expanded,
-                        palette: palette,
-                        onToggle: () => _toggleProject(project.id),
-                        onOpenChat: widget.onOpenChat,
-                        onOpenCoder: () {
-                          final coderChats = chats
-                              .where(
-                                (chat) => chat.mode.toLowerCase() == 'coder',
-                              )
-                              .toList();
-                          final latestChat = coderChats.isEmpty
-                              ? null
-                              : coderChats.first;
-                          Navigator.of(context)
-                              .push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => CoderChatScreen(
-                                    projectId: project.id,
-                                    projectName: project.name,
-                                    chatId: widget.initialPrompt == null
-                                        ? latestChat?.id
-                                        : null,
-                                    initialPrompt: widget.initialPrompt,
-                                  ),
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = constraints.maxWidth >= 760 ? 2 : 1;
+                      final cardWidth = (constraints.maxWidth - 32 - (columns - 1) * 14) / columns;
+                      return ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
+                        children: [
+                          Wrap(
+                            spacing: 14,
+                            runSpacing: 14,
+                            children: _visibleProjects.map((project) {
+                              final expanded = _expandedProjects.contains(project.id);
+                              final chats = _chatsForProject(project);
+                              return SizedBox(
+                                width: cardWidth,
+                                child: _ProjectCard(
+                                  project: project,
+                                  chats: chats,
+                                  expanded: expanded,
+                                  palette: palette,
+                                  onToggle: () => _toggleProject(project.id),
+                                  onOpenChat: widget.onOpenChat,
+                                  onOpenCoder: () {
+                                    final coderChats = chats.where((chat) => chat.mode.toLowerCase() == 'coder').toList();
+                                    final latestChat = coderChats.isEmpty ? null : coderChats.first;
+                                    Navigator.of(context).push(MaterialPageRoute<void>(
+                                      builder: (_) => CoderChatScreen(
+                                        projectId: project.id,
+                                        projectName: project.name,
+                                        chatId: widget.initialPrompt == null ? latestChat?.id : null,
+                                        initialPrompt: widget.initialPrompt,
+                                      ),
+                                    )).then((_) { if (mounted) _load(); });
+                                  },
                                 ),
-                              )
-                              .then((_) {
-                                if (mounted) _load();
-                              });
-                        },
+                              );
+                            }).toList(growable: false),
+                          ),
+                        ],
                       );
                     },
                   ),
