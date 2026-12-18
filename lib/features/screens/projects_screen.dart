@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_morphing_icons/flutter_morphing_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,12 +99,28 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   }
 
   Future<void> _createProject() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            CoderScreen(createNew: true, initialPrompt: widget.initialPrompt),
-      ),
-    );
+    final desktop =
+        Platform.isWindows || Platform.isLinux || Platform.isMacOS;
+    if (desktop) {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => CoderScreen(
+          createNew: true,
+          initialPrompt: widget.initialPrompt,
+          modal: true,
+        ),
+      );
+    } else {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => CoderScreen(
+            createNew: true,
+            initialPrompt: widget.initialPrompt,
+          ),
+        ),
+      );
+    }
     if (mounted) await _load();
   }
 
