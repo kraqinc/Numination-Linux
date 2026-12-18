@@ -164,7 +164,12 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   bool _speechAvailable = false;
   String? _localDirectoryPath;
   bool _showFiles = false;
-  bool _showDesktopExplorer = true;
+  bool _showDesktopExplorer = false;
+  bool _desktopCodeMode = false;
+  bool _previewAsMobile = false;
+  double _previewZoom = 1;
+  int _desktopPreviewRevision = 0;
+  final List<FileItem> _desktopOpenFiles = <FileItem>[];
   FileItem? _desktopSelectedFile;
   int _mobileCoderTab = 0;
   FileItem? _mobileSelectedFile;
@@ -2232,11 +2237,47 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
   void _previewFile(FileItem file) {
     if (Platform.isWindows ||
         Platform.isLinux ||
+        Platform.isMacOS ||
         MediaQuery.sizeOf(context).width >= 1100) {
-      if (!file.isDirectory) setState(() => _desktopSelectedFile = file);
+      if (file.isDirectory) return;
+      setState(() {
+        if (!_desktopOpenFiles.any((item) => item.id == file.id)) {
+          _desktopOpenFiles.add(file);
+        }
+        _desktopSelectedFile = file;
+        _desktopCodeMode = true;
+      });
       return;
     }
     unawaited(_openCodeEditor(file));
+  }
+
+  void _activateDesktopCode() {
+    setState(() {
+      _desktopCodeMode = true;
+      if (_desktopSelectedFile == null) {
+        final first = _files.where((file) => !file.isDirectory).firstOrNull;
+        if (first != null) {
+          _desktopSelectedFile = first;
+        }
+      }
+      final selected = _desktopSelectedFile;
+      if (selected != null &&
+          !_desktopOpenFiles.any((item) => item.id == selected.id)) {
+        _desktopOpenFiles.add(selected);
+      }
+    });
+  }
+
+  void _closeDesktopFile(FileItem file) {
+    setState(() {
+      _desktopOpenFiles.removeWhere((item) => item.id == file.id);
+      if (_desktopSelectedFile?.id == file.id) {
+        _desktopSelectedFile = _desktopOpenFiles.isEmpty
+            ? null
+            : _desktopOpenFiles.last;
+      }
+    });
   }
 
   void _closeFileDrawerIfOpen() {
@@ -2276,6 +2317,8 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
       _hasChanges = true;
       _publishedBranch = null;
       _desktopSelectedFile = editedFile;
+      final openIndex = _desktopOpenFiles.indexWhere((item) => item.id == editedFile.id);
+      if (openIndex >= 0) _desktopOpenFiles[openIndex] = editedFile;
     });
   }
 
@@ -2452,7 +2495,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     ).showSnackBar(SnackBar(content: Text('Mensaje copiado')));
   }
 
-  Future<void> _openPreview() async {
+  Future<void> _openPreview({bool embedded = false}) async {
     if (_openingPreview) return;
 
     setState(() => _openingPreview = true);
@@ -2489,14 +2532,18 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
 
       if (!mounted) return;
 
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => CoderPreviewScreen(
-            previewUrl: url,
-            projectName: widget.projectName,
+      if (embedded) {
+        setState(() => _desktopPreviewRevision++);
+      } else {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => CoderPreviewScreen(
+              previewUrl: url,
+              projectName: widget.projectName,
+            ),
           ),
-        ),
-      );
+        );
+      }
     } catch (error) {
       if (!mounted) return;
 
@@ -2517,6 +2564,663 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         setState(() => _openingPreview = false);
       }
     }
+  }
+
+
+  Future<void> _openPreviewInPane() => _openPreview(embedded: true);
+
+  Widget _buildDesktopWorkspace(
+    AppPalette palette,
+    CoderPreviewState previewState,
+  ) {
+    return SafeArea(
+      child: Column(
+        children: [
+          _buildDesktopTopBar(palette),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final showPreview = constraints.maxWidth >= 700;
+                final previewWidth = (constraints.maxWidth * .27)
+                    .clamp(250.0, 410.0)
+                    .toDouble();
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _buildDesktopContentBar(palette),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                if (_showDesktopExplorer) ...[
+                                  SizedBox(
+                                    width: 204,
+                                    child: _buildDesktopFilesPane(palette),
+                                  ),
+                                  Container(width: 1, color: palette.border),
+                                ],
+                                Expanded(
+                                  child: _desktopCodeMode
+                                      ? _buildDesktopCodePanel(palette)
+                                      : _buildDesktopChatPanel(palette),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (showPreview) ...[
+                      Container(width: 1, color: palette.border),
+                      SizedBox(
+                        width: previewWidth,
+                        child: _buildDesktopPreviewPanel(palette, previewState),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopTopBar(AppPalette palette) {
+    return Container(
+      height: 58,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: palette.background,
+        border: Border(bottom: BorderSide(color: palette.border)),
+      ),
+      child: Row(
+        children: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: const Icon(LucideIcons.arrowLeft, size: 17),
+            label: const Text('Volver a chat'),
+            style: TextButton.styleFrom(
+              foregroundColor: palette.textPrimary,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(width: 1, height: 24, color: palette.border),
+          const SizedBox(width: 10),
+          PopupMenuButton<String>(
+            tooltip: 'Opciones del proyecto',
+            onSelected: (value) {
+              switch (value) {
+                case 'files':
+                  setState(() => _showDesktopExplorer = !_showDesktopExplorer);
+                  break;
+                case 'refresh':
+                  unawaited(_loadFiles());
+                  break;
+                case 'projects':
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProjectsScreen(),
+                    ),
+                  );
+                  break;
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'files', child: Text('Mostrar u ocultar archivos')),
+              PopupMenuItem(value: 'refresh', child: Text('Actualizar archivos')),
+              PopupMenuDivider(),
+              PopupMenuItem(value: 'projects', child: Text('Ver proyectos')),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(LucideIcons.menu, size: 18),
+                  const SizedBox(width: 10),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 230),
+                    child: Text(
+                      widget.projectName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: palette.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Icon(LucideIcons.chevronDown, size: 15, color: palette.textSecondary),
+                ],
+              ),
+            ),
+          ),
+          const Spacer(),
+          _DesktopModeSwitch(
+            codeSelected: _desktopCodeMode,
+            palette: palette,
+            onCode: _activateDesktopCode,
+            onChat: () => setState(() => _desktopCodeMode = false),
+          ),
+          const Spacer(),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: Color(0xFF35C779),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'En vivo',
+            style: TextStyle(color: palette.textSecondary, fontSize: 12),
+          ),
+          const SizedBox(width: 18),
+          IconButton(
+            tooltip: 'Diferencias',
+            visualDensity: VisualDensity.compact,
+            onPressed: _pendingChangeProposal != null || _hasChanges
+                ? _openChangesDiff
+                : null,
+            icon: const Icon(LucideIcons.gitCompareArrows, size: 18),
+          ),
+          IconButton(
+            tooltip: AppLocale.t('undo_changes'),
+            visualDensity: VisualDensity.compact,
+            onPressed: _hasChanges ? _undoChanges : null,
+            icon: const Icon(LucideIcons.undo2, size: 18),
+          ),
+          IconButton(
+            tooltip: AppLocale.t('download_project_zip'),
+            visualDensity: VisualDensity.compact,
+            onPressed: _downloadProject,
+            icon: const Icon(LucideIcons.download, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopContentBar(AppPalette palette) {
+    return SizedBox(
+      height: 48,
+      child: Row(
+        children: [
+          Expanded(
+            child: _desktopCodeMode
+                ? _buildDesktopFileTabs(palette)
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF35C779),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Asistente AI',
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        if (_isSending)
+                          Text(
+                            'Generando…',
+                            style: TextStyle(
+                              color: palette.textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+          ),
+          Container(width: 1, height: 48, color: palette.border),
+          SizedBox(
+            width: _desktopPreviewHeaderWidth(context),
+            child: _buildDesktopPreviewToolbar(palette),
+          ),
+        ],
+      ),
+    );
+  }
+
+  double _desktopPreviewHeaderWidth(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return (width * .27).clamp(250.0, 410.0).toDouble();
+  }
+
+  Widget _buildDesktopFileTabs(AppPalette palette) {
+    final tabs = _desktopOpenFiles;
+    return Row(
+      children: [
+        Expanded(
+          child: tabs.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Text(
+                    'Archivos del proyecto',
+                    style: TextStyle(color: palette.textSecondary, fontSize: 12),
+                  ),
+                )
+              : ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: tabs.map((file) {
+                    final active = _desktopSelectedFile?.id == file.id;
+                    final extension = file.path.split('.').last.toLowerCase();
+                    final icon = switch (extension) {
+                      'tsx' || 'jsx' || 'ts' || 'js' => LucideIcons.atom,
+                      'css' || 'scss' => LucideIcons.braces,
+                      'html' => LucideIcons.code,
+                      'dart' => LucideIcons.code2,
+                      'json' => LucideIcons.braces,
+                      _ => LucideIcons.fileCode2,
+                    };
+                    return InkWell(
+                      onTap: () => setState(() => _desktopSelectedFile = file),
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 210),
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        decoration: BoxDecoration(
+                          color: active ? palette.surface : Colors.transparent,
+                          border: Border(
+                            right: BorderSide(color: palette.border),
+                            bottom: BorderSide(
+                              color: active ? palette.accent : Colors.transparent,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(icon, size: 15, color: palette.textSecondary),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                file.path.split('/').last,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: active ? palette.textPrimary : palette.textSecondary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 7),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: () => _closeDesktopFile(file),
+                              child: Padding(
+                                padding: const EdgeInsets.all(3),
+                                child: Icon(LucideIcons.x, size: 13, color: palette.textSecondary),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(growable: false),
+                ),
+        ),
+        IconButton(
+          tooltip: 'Archivos del proyecto',
+          visualDensity: VisualDensity.compact,
+          onPressed: () => setState(() => _showDesktopExplorer = !_showDesktopExplorer),
+          icon: Icon(
+            _showDesktopExplorer ? LucideIcons.panelLeftClose : LucideIcons.panelLeftOpen,
+            size: 17,
+            color: palette.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopChatPanel(AppPalette palette) {
+    return Column(
+      children: [
+        Expanded(
+          child: _loadingMessages && _messages.isEmpty
+              ? const Center(child: _CoderThinking())
+              : _messages.isEmpty
+              ? _buildAgentWelcome(palette)
+              : ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                  itemCount: _messages.length + (_isSending ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index == _messages.length) return const _CoderThinking();
+                    final message = _messages[index];
+                    return _CoderMessageBubble(
+                      message: message,
+                      palette: palette,
+                      onCopy: _copyMessage,
+                      onEdit: _editMessage,
+                      onFeedback: _feedback,
+                    );
+                  },
+                ),
+        ),
+        if (_pendingAttachments.isNotEmpty)
+          SizedBox(
+            height: 48,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: _pendingAttachments.map((file) => Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: InputChip(
+                    avatar: const Icon(LucideIcons.fileText, size: 15),
+                    label: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    onDeleted: () => setState(() => _pendingAttachments.remove(file)),
+                  ),
+                )).toList(growable: false),
+              ),
+            ),
+          ),
+        if (_overthink)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 0, 22, 7),
+              child: Text('Sobrepensar activado', style: TextStyle(color: palette.textSecondary, fontSize: 11)),
+            ),
+          ),
+        _buildDesktopComposer(palette),
+      ],
+    );
+  }
+
+  Widget _buildDesktopCodePanel(AppPalette palette) {
+    final selected = _desktopSelectedFile;
+    return Column(
+      children: [
+        Expanded(
+          child: selected == null
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(LucideIcons.fileCode2, size: 32, color: palette.textSecondary),
+                      const SizedBox(height: 12),
+                      Text(
+                        _loadingFiles ? 'Cargando archivos…' : 'Abre un archivo para comenzar',
+                        style: TextStyle(color: palette.textSecondary, fontSize: 13),
+                      ),
+                      const SizedBox(height: 14),
+                      OutlinedButton.icon(
+                        onPressed: () => setState(() => _showDesktopExplorer = true),
+                        icon: const Icon(LucideIcons.folderOpen, size: 17),
+                        label: const Text('Explorar archivos'),
+                      ),
+                    ],
+                  ),
+                )
+              : CoderEditorScreen(
+                  key: ValueKey('desktop-code-${selected.id}'),
+                  projectId: widget.projectId,
+                  projectName: widget.projectName,
+                  file: selected,
+                  embedded: true,
+                  minimalEmbedded: true,
+                  onFileChanged: _updateDesktopFile,
+                  onPreviewRequested: _openPreviewInPane,
+                  onDiffRequested: _openChangesDiff,
+                  onTerminalRequested: _openLocalTerminal,
+                ),
+        ),
+        _buildDesktopCodeStatus(palette),
+        _buildDesktopComposer(palette),
+      ],
+    );
+  }
+
+  Widget _buildDesktopCodeStatus(AppPalette palette) {
+    final file = _desktopSelectedFile;
+    final extension = file?.path.split('.').last.toUpperCase() ?? 'TEXT';
+    final isDirty = file != null && _lastChangedPaths.contains(file.path);
+    return Container(
+      height: 29,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      decoration: BoxDecoration(
+        color: palette.background,
+        border: Border(top: BorderSide(color: palette.border)),
+      ),
+      child: Row(
+        children: [
+          Text(
+            'UTF-8  ·  ${extension.isEmpty ? 'TEXT' : extension}',
+            style: TextStyle(color: palette.textSecondary, fontSize: 10),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            isDirty ? 'Cambios sin guardar' : '0 errores',
+            style: TextStyle(color: isDirty ? const Color(0xFFFFC857) : palette.textSecondary, fontSize: 10),
+          ),
+          const Spacer(),
+          if (_hasChanges)
+            TextButton(
+              onPressed: _openChangesDiff,
+              child: const Text('Revisar cambios'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopComposer(AppPalette palette) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 7, 18, 12),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48, maxHeight: 150),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          border: Border.all(color: palette.border),
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            IconButton(
+              tooltip: 'Adjuntar archivo',
+              onPressed: _isSending ? null : _openAddMenu,
+              icon: Icon(LucideIcons.plus, color: palette.textSecondary, size: 19),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                child: Focus(
+                  onKeyEvent: (node, event) {
+                    if (event is KeyDownEvent &&
+                        event.logicalKey == LogicalKeyboardKey.enter &&
+                        !HardwareKeyboard.instance.isShiftPressed) {
+                      if (!_isSending) _sendMessage();
+                      return KeyEventResult.handled;
+                    }
+                    return KeyEventResult.ignored;
+                  },
+                  child: TextField(
+                    controller: _messageController,
+                    focusNode: _messageFocusNode,
+                    minLines: 1,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    keyboardType: TextInputType.multiline,
+                    textInputAction: TextInputAction.send,
+                    cursorColor: palette.accent,
+                    style: TextStyle(color: palette.textPrimary, fontSize: 13, height: 1.4),
+                    decoration: InputDecoration(
+                      hintText: 'Pide un cambio o diseña con código…',
+                      hintStyle: TextStyle(color: palette.textSecondary, fontSize: 13),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      isCollapsed: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    onSubmitted: (_) { if (!_isSending) _sendMessage(); },
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: _isListening ? 'Detener dictado' : 'Dictar mensaje',
+              onPressed: _isSending ? null : _toggleListening,
+              icon: Icon(_isListening ? LucideIcons.micOff : LucideIcons.mic, color: palette.textSecondary, size: 18),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 6, bottom: 5),
+              child: IconButton.filled(
+                tooltip: _isSending ? 'Detener' : 'Enviar',
+                onPressed: _isSending ? _cancelGeneration : _sendMessage,
+                style: IconButton.styleFrom(
+                  backgroundColor: palette.textPrimary,
+                  foregroundColor: palette.background,
+                  minimumSize: const Size(34, 34),
+                  fixedSize: const Size(34, 34),
+                  padding: EdgeInsets.zero,
+                  shape: const CircleBorder(),
+                ),
+                icon: Icon(_isSending ? LucideIcons.square : LucideIcons.arrowUp, size: 17),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopPreviewToolbar(AppPalette palette) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: IconButton(
+              tooltip: 'Actualizar preview',
+              visualDensity: VisualDensity.compact,
+              onPressed: _openingPreview ? null : _openPreviewInPane,
+              icon: _openingPreview
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(LucideIcons.refreshCw, size: 17),
+            ),
+          ),
+          IconButton(
+            tooltip: _previewAsMobile ? 'Vista de escritorio' : 'Vista móvil',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => setState(() => _previewAsMobile = !_previewAsMobile),
+            icon: Icon(_previewAsMobile ? LucideIcons.monitor : LucideIcons.smartphone, size: 17),
+          ),
+          PopupMenuButton<double>(
+            tooltip: 'Zoom de preview',
+            initialValue: _previewZoom,
+            onSelected: (value) => setState(() => _previewZoom = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: .75, child: Text('75%')),
+              PopupMenuItem(value: .9, child: Text('90%')),
+              PopupMenuItem(value: 1, child: Text('100%')),
+              PopupMenuItem(value: 1.1, child: Text('110%')),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              child: Text('${(_previewZoom * 100).round()}%', style: TextStyle(color: palette.textSecondary, fontSize: 11)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopPreviewPanel(
+    AppPalette palette,
+    CoderPreviewState previewState,
+  ) {
+    final ready = previewState.ready && (previewState.url?.isNotEmpty ?? false);
+    return ColoredBox(
+      color: const Color(0xFF101010),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (ready)
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final previewWidth = _previewAsMobile
+                    ? 390.0
+                    : constraints.maxWidth;
+                return Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: previewWidth.clamp(1.0, constraints.maxWidth),
+                    height: constraints.maxHeight,
+                    child: Transform.scale(
+                      scale: _previewZoom,
+                      alignment: Alignment.topCenter,
+                      child: CoderPreviewScreen(
+                        key: ValueKey('${previewState.url}-$_desktopPreviewRevision'),
+                        previewUrl: previewState.url!,
+                        projectName: widget.projectName,
+                        embedded: true,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            )
+          else
+            CustomPaint(
+              painter: const _CoderCheckerboardPainter(),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(LucideIcons.appWindow, size: 28, color: Colors.white.withValues(alpha: .38)),
+                      const SizedBox(height: 13),
+                      const Text(
+                        'Aquí aparecerá tu aplicación',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Color(0xFF858585), fontSize: 14, height: 1.45),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _openingPreview ? 'Preparando vista previa…' : (previewState.message ?? 'La preview se mostrará cuando esté lista.'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Color(0xFF666666), fontSize: 11, height: 1.4),
+                      ),
+                      const SizedBox(height: 14),
+                      if (!_openingPreview)
+                        TextButton.icon(
+                          onPressed: _openPreviewInPane,
+                          icon: const Icon(LucideIcons.play, size: 15),
+                          label: const Text('Abrir preview'),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   void _scrollToBottom() {
@@ -2996,10 +3700,18 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         Platform.isMacOS ||
         MediaQuery.sizeOf(context).width >= 1100;
     final userPalette = ref.watch(appPaletteProvider);
-    final palette = desktop ? AppPalette.of(AppThemeMode.light) : userPalette;
-    // El Coder de escritorio conserva la superficie clara de la referencia,
-    // independientemente del tema global configurado en el resto de la app.
+    final palette = desktop ? AppPalette.of(AppThemeMode.dark) : userPalette;
     final previewState = ref.watch(coderPreviewProvider(widget.projectId));
+    if (desktop) {
+      return Theme(
+        data: buildTheme(palette),
+        child: Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: palette.background,
+          body: _buildDesktopWorkspace(palette, previewState),
+        ),
+      );
+    }
     final accountEmail = Supabase.instance.client.auth.currentUser?.email ?? '';
     final workHome = _messages.isEmpty && !_loadingMessages;
     final mobileWorkHome = workHome && !desktop;
