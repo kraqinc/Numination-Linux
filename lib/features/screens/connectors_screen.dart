@@ -577,37 +577,6 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
     _ => 'Conecta tu cuenta de $id',
   };
 
-  Widget _sectionTitle(String title, AppPalette palette, {String? count}) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 26, bottom: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                color: palette.textSecondary,
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          if (count != null)
-            Text(
-              count,
-              style: TextStyle(color: palette.textSecondary, fontSize: 13),
-            ),
-          const SizedBox(width: 4),
-          Icon(
-            LucideIcons.chevronRight,
-            size: 19,
-            color: palette.textSecondary,
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _brandTile(String id, AppPalette palette, {double size = 60}) {
     return Container(
       width: size,
