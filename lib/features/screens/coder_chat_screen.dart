@@ -976,12 +976,16 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
       ApiClient.decode(response);
     } on ApiException catch (error) {
       if (error.statusCode == 409 && error.code == 'VERSION_CONFLICT') {
-        await _loadFiles();
         if (mounted) {
           setState(() {
             _pendingChangeProposal = null;
+            _lastChangedPaths.clear();
+            _lastDeletedPaths.clear();
+            _diffOriginalContent.clear();
             _hasChanges = false;
+            _publishedBranch = null;
           });
+          await _loadFiles(preserveLocalChanges: false);
         }
         return 'El proyecto cambió desde que se creó la propuesta. No se aplicó ningún archivo; genera una propuesta nueva.';
       }
