@@ -143,25 +143,23 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       }
 
       final size = MediaQuery.sizeOf(navigator.context);
-      final width = size.width - 32 > 1120 ? 1120.0 : size.width - 32;
-      final height = size.height * 0.80 > 820 ? 820.0 : size.height * 0.80;
+      const sidebarWidth = 264.0;
+      final width = (size.width - sidebarWidth).clamp(420.0, 1800.0);
+      final height = size.height;
 
       showDialog<void>(
         context: navigator.context,
         useRootNavigator: true,
-        barrierColor: Colors.black.withValues(alpha: 0.48),
-        builder: (dialogContext) => Dialog(
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          insetPadding: const EdgeInsets.all(16),
-          constraints: BoxConstraints(maxWidth: width, maxHeight: height),
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: pageBuilder(true),
+        barrierDismissible: false,
+        barrierColor: Colors.transparent,
+        builder: (dialogContext) => Align(
+          alignment: Alignment.centerRight,
+          child: Material(
+            color: Colors.transparent,
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: ClipRect(child: pageBuilder(true)),
             ),
           ),
         ),
@@ -949,9 +947,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 label: english ? 'Projects' : 'Proyectos',
                 color: palette.textPrimary,
                 onTap: () {
-                  if (!widget.desktopSidebar) Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ProjectsScreen()),
+                  _openDrawerModule(
+                    (desktopSheet) => ProjectsScreen(desktopSheet: desktopSheet),
                   );
                 },
               ),
