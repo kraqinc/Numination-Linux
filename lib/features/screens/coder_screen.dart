@@ -762,7 +762,7 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
                         Row(
                           children: [
                             Icon(
-                              LucideIcons.folderSync,
+                              LucideIcons.folderOpen,
                               size: 18,
                               color: palette.textSecondary,
                             ),
@@ -836,7 +836,7 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Icon(
-                            LucideIcons.alertCircle,
+                            LucideIcons.triangleAlert,
                             color: Colors.redAccent,
                             size: 17,
                           ),
@@ -935,7 +935,7 @@ class _DashedOutlinePainter extends CustomPainter {
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;
       while (distance < metric.length) {
-        final end = (distance + dashLength).clamp(0.0, metric.length);
+        final end = (distance + dashLength).clamp(0.0, metric.length).toDouble();
         canvas.drawPath(metric.extractPath(distance, end), paint);
         distance += dashLength + gapLength;
       }
