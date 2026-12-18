@@ -483,23 +483,43 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
       final response = await ApiClient.get(
         '/projects/${Uri.encodeComponent(widget.projectId)}/files',
       );
-
       final data = ApiClient.decode(response) as Map<String, dynamic>;
-
-      final files = (data['files'] as List? ?? [])
+      final remoteFiles = (data['files'] as List? ?? [])
           .whereType<Map>()
           .map((row) => FileItem.fromJson(Map<String, dynamic>.from(row)))
           .toList();
 
       if (!mounted) return;
 
-      final desktopPlatform =
-          Platform.isWindows || Platform.isLinux || _isDesktopCoder(context);
+      // Keep pending local edits and removals while refreshing the remote tree.
+      final mergedFiles = remoteFiles
+          .where((file) => !_lastDeletedPaths.contains(file.path))
+          .toList();
+      for (final changedPath in _lastChangedPaths) {
+        final localFile = _files.where(
+          (file) => !file.isDirectory && file.path == changedPath,
+        );
+        if (localFile.isEmpty) continue;
+        final replacement = localFile.first;
+        final existingIndex = mergedFiles.indexWhere(
+          (file) => !file.isDirectory && file.path == changedPath,
+        );
+        if (existingIndex >= 0) {
+          mergedFiles[existingIndex] = replacement;
+        } else {
+          mergedFiles.add(replacement);
+        }
+      }
+
+      final desktopPlatform = Platform.isWindows ||
+          Platform.isLinux ||
+          Platform.isMacOS ||
+          _isDesktopCoder(context);
       FileItem? selectedDesktopFile;
       if (desktopPlatform) {
         final previousPath = _desktopSelectedFile?.path;
         if (previousPath != null) {
-          for (final file in files) {
+          for (final file in mergedFiles) {
             if (!file.isDirectory && file.path == previousPath) {
               selectedDesktopFile = file;
               break;
@@ -507,7 +527,9 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
           }
         }
         if (selectedDesktopFile == null) {
-          final candidates = files.where((file) => !file.isDirectory).toList()
+          final candidates = mergedFiles
+              .where((file) => !file.isDirectory)
+              .toList()
             ..sort(
               (a, b) => a.path.toLowerCase().compareTo(b.path.toLowerCase()),
             );
@@ -516,19 +538,29 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
       }
 
       setState(() {
-        _files = files;
+        _files = mergedFiles;
         _loadingFiles = false;
-        if (desktopPlatform) _desktopSelectedFile = selectedDesktopFile;
+        if (desktopPlatform) {
+          final openPaths = _desktopOpenFiles.map((file) => file.path).toSet();
+          _desktopOpenFiles
+            ..clear()
+            ..addAll(
+              mergedFiles.where(
+                (file) => !file.isDirectory && openPaths.contains(file.path),
+              ),
+            );
+          _desktopSelectedFile = selectedDesktopFile;
+        }
       });
     } catch (_) {
       if (!mounted) return;
-
       setState(() {
         _loadingFiles = false;
         _errorText = AppErrorMessages.filesLoadFailed;
       });
     }
   }
+
 
   Future<void> _attachFile() async {
     final picked = await FilePicker.pickFile();
