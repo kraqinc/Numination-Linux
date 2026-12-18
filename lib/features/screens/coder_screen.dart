@@ -911,14 +911,10 @@ class _DashedOutlinePainter extends CustomPainter {
   const _DashedOutlinePainter({
     required this.color,
     required this.radius,
-    this.dashLength = 6,
-    this.gapLength = 5,
   });
 
   final Color color;
   final double radius;
-  final double dashLength;
-  final double gapLength;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -934,9 +930,9 @@ class _DashedOutlinePainter extends CustomPainter {
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;
       while (distance < metric.length) {
-        final end = (distance + dashLength).clamp(0.0, metric.length).toDouble();
+        final end = (distance + 6.0).clamp(0.0, metric.length).toDouble();
         canvas.drawPath(metric.extractPath(distance, end), paint);
-        distance += dashLength + gapLength;
+        distance += 11.0;
       }
     }
   }
@@ -944,7 +940,5 @@ class _DashedOutlinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DashedOutlinePainter oldDelegate) =>
       oldDelegate.color != color ||
-      oldDelegate.radius != radius ||
-      oldDelegate.dashLength != dashLength ||
-      oldDelegate.gapLength != gapLength;
+      oldDelegate.radius != radius;
 }
