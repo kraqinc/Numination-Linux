@@ -500,7 +500,7 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
     final syntaxTheme = palette.isDark ? monokaiSublimeTheme : githubTheme;
 
     return PopScope<CoderEditorResult>(
-      canPop: !widget.embedded && _allowPop,
+      canPop: widget.embedded || _allowPop,
       onPopInvokedWithResult: (didPop, result) {
         if (!widget.embedded && !didPop) {
           _exitEditor();
