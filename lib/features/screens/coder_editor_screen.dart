@@ -54,6 +54,7 @@ class CoderEditorScreen extends ConsumerStatefulWidget {
     this.onDiffRequested,
     this.onTerminalRequested,
     this.showWorkspaceTabs = false,
+    this.minimalEmbedded = false,
   });
 
   final String projectId;
@@ -65,6 +66,7 @@ class CoderEditorScreen extends ConsumerStatefulWidget {
   final Future<void> Function()? onDiffRequested;
   final Future<void> Function()? onTerminalRequested;
   final bool showWorkspaceTabs;
+  final bool minimalEmbedded;
 
   @override
   ConsumerState<CoderEditorScreen> createState() => _CoderEditorScreenState();
@@ -492,8 +494,8 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = widget.showWorkspaceTabs
-        ? AppPalette.of(AppThemeMode.light)
+    final palette = widget.showWorkspaceTabs || widget.minimalEmbedded
+        ? AppPalette.of(AppThemeMode.dark)
         : ref.watch(appPaletteProvider);
     final syntaxTheme = palette.isDark ? monokaiSublimeTheme : githubTheme;
 
@@ -506,7 +508,7 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
       },
       child: Scaffold(
         backgroundColor: palette.background,
-        appBar: AppBar(
+        appBar: widget.minimalEmbedded ? null : AppBar(
           backgroundColor: palette.background,
           leading: widget.embedded
               ? null
@@ -606,7 +608,7 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              if (widget.showWorkspaceTabs)
+              if (widget.showWorkspaceTabs && !widget.minimalEmbedded)
                 Container(
                   height: 40,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -664,7 +666,8 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
                     ),
                   ),
                 ),
-              Container(
+              if (!widget.minimalEmbedded)
+                Container(
                 height: 42,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
@@ -934,7 +937,8 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
                   ),
                 ),
               ),
-              Container(
+              if (!widget.minimalEmbedded)
+                Container(
                 padding: const EdgeInsets.fromLTRB(12, 7, 12, 8),
                 decoration: BoxDecoration(
                   color: palette.surfaceAlt,
@@ -974,7 +978,8 @@ class _CoderEditorScreenState extends ConsumerState<CoderEditorScreen> {
                   ],
                 ),
               ),
-              Padding(
+              if (!widget.minimalEmbedded)
+                Padding(
                 padding: const EdgeInsets.fromLTRB(12, 9, 12, 12),
                 child: SizedBox(
                   width: double.infinity,
