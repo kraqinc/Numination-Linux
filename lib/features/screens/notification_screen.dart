@@ -279,7 +279,13 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
             onPressed: () => _load(),
             icon: const Icon(LucideIcons.refreshCw),
           ),
-          if (_unread > 0)
+          if (_unread > 0 && widget.desktopSheet)
+            TextButton.icon(
+              onPressed: _markAllRead,
+              icon: const Icon(LucideIcons.checkCheck, size: 17),
+              label: const Text('Marcar todo como leído'),
+            )
+          else if (_unread > 0)
             IconButton(
               tooltip: 'Marcar todo como leído',
               onPressed: _markAllRead,
