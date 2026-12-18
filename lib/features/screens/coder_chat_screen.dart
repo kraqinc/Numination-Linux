@@ -3595,11 +3595,9 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                         dense: true,
                       ),
                     )
-                  : Scrollbar(
-                      child: ListView(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        children: _buildFileTree(),
-                      ),
+                  : ListView(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      children: _buildFileTree(),
                     ),
             ),
           ],
