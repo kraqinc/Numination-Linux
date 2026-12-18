@@ -2680,9 +2680,10 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 880;
+        final narrow = constraints.maxWidth < 560;
         return Container(
           height: 58,
-          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 16),
+          padding: EdgeInsets.symmetric(horizontal: narrow ? 5 : compact ? 8 : 16),
           decoration: BoxDecoration(
             color: palette.background,
             border: Border(bottom: BorderSide(color: palette.border)),
@@ -2690,11 +2691,15 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
           child: Row(
             children: [
               if (compact)
-                IconButton(
-                  tooltip: 'Volver a chat',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                SizedBox(
+                  width: narrow ? 34 : 40,
+                  child: IconButton(
+                    tooltip: 'Volver a chat',
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                  ),
                 )
               else
                 TextButton.icon(
@@ -2735,14 +2740,16 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                   PopupMenuItem(value: 'projects', child: Text('Ver proyectos')),
                 ],
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: narrow ? 3 : 7, vertical: 8),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(LucideIcons.menu, size: 18),
-                      const SizedBox(width: 9),
+                      SizedBox(width: narrow ? 5 : 9),
                       ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: compact ? 128 : 230),
+                        constraints: BoxConstraints(
+                          maxWidth: narrow ? 82 : compact ? 128 : 230,
+                        ),
                         child: Text(
                           widget.projectName,
                           maxLines: 1,
@@ -2764,7 +2771,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
               _DesktopModeSwitch(
                 codeSelected: _desktopCodeMode,
                 palette: palette,
-                width: compact ? 164 : 196,
+                width: narrow ? 148 : compact ? 164 : 196,
                 onCode: _activateDesktopCode,
                 onChat: () => setState(() => _desktopCodeMode = false),
               ),
@@ -2786,38 +2793,42 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
               ],
               SizedBox(width: compact ? 5 : 12),
               if (compact)
-                PopupMenuButton<String>(
-                  tooltip: 'Más acciones',
-                  onSelected: (value) {
-                    switch (value) {
-                      case 'diff':
-                        _openChangesDiff();
-                        break;
-                      case 'undo':
-                        _undoChanges();
-                        break;
-                      case 'download':
-                        _downloadProject();
-                        break;
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      value: 'diff',
-                      enabled: _pendingChangeProposal != null || _hasChanges,
-                      child: const Text('Diferencias'),
-                    ),
-                    PopupMenuItem(
-                      value: 'undo',
-                      enabled: _hasChanges,
-                      child: const Text('Deshacer cambios'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'download',
-                      child: Text('Descargar proyecto'),
-                    ),
-                  ],
-                  icon: const Icon(LucideIcons.ellipsis, size: 19),
+                SizedBox(
+                  width: 38,
+                  child: PopupMenuButton<String>(
+                    tooltip: 'Más acciones',
+                    padding: EdgeInsets.zero,
+                    onSelected: (value) {
+                      switch (value) {
+                        case 'diff':
+                          unawaited(_openChangesDiff());
+                          break;
+                        case 'undo':
+                          unawaited(_undoChanges());
+                          break;
+                        case 'download':
+                          unawaited(_downloadProject());
+                          break;
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        value: 'diff',
+                        enabled: _pendingChangeProposal != null || _hasChanges,
+                        child: const Text('Diferencias'),
+                      ),
+                      PopupMenuItem(
+                        value: 'undo',
+                        enabled: _hasChanges,
+                        child: const Text('Deshacer cambios'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'download',
+                        child: Text('Descargar proyecto'),
+                      ),
+                    ],
+                    icon: const Icon(LucideIcons.ellipsis, size: 19),
+                  ),
                 )
               else ...[
                 IconButton(
