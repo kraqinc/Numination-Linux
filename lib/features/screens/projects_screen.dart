@@ -15,10 +15,11 @@ import 'package:numination/core/numi_icons.dart';
 import '../widgets/numi_skeleton.dart';
 
 class ProjectsScreen extends ConsumerStatefulWidget {
-  const ProjectsScreen({super.key, this.onOpenChat, this.initialPrompt});
+  const ProjectsScreen({super.key, this.onOpenChat, this.initialPrompt, this.desktopSheet = false});
 
   final ValueChanged<ChatSession>? onOpenChat;
   final String? initialPrompt;
+  final bool desktopSheet;
 
   @override
   ConsumerState<ProjectsScreen> createState() => _ProjectsScreenState();
@@ -127,6 +128,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.desktopSheet,
         backgroundColor: palette.background,
         elevation: 0,
         iconTheme: IconThemeData(color: palette.textPrimary),
@@ -136,6 +138,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
         ),
         actions: [
           IconButton(tooltip: 'Actualizar proyectos', onPressed: _load, icon: const Icon(LucideIcons.refreshCw)),
+          if (widget.desktopSheet) IconButton(tooltip: 'Cerrar', onPressed: () => Navigator.of(context).pop(), icon: const Icon(LucideIcons.x)),
           const SizedBox(width: 8),
         ],
         bottom: PreferredSize(
