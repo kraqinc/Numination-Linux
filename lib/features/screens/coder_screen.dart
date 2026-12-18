@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -26,14 +27,22 @@ class CoderScreen extends ConsumerStatefulWidget {
 
 class _CoderScreenState extends ConsumerState<CoderScreen> {
   final _nameController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _instructionsController = TextEditingController();
+  final List<PlatformFile> _knowledgeFiles = <PlatformFile>[];
 
-  int _step = 0;
-  String _projectType = 'cloud';
+  static const _allowedKnowledgeExtensions = <String>{
+    'txt', 'md', 'markdown', 'csv', 'json', 'yaml', 'yml', 'toml',
+    'dart', 'py', 'js', 'jsx', 'ts', 'tsx', 'html', 'css', 'scss',
+    'xml', 'sql', 'sh', 'kt', 'java', 'go', 'rs', 'swift', 'env',
+    'gradle', 'properties', 'c', 'h', 'cpp', 'php',
+  };
   String? _localDirectoryPath;
   bool _isCreating = false;
   int _importProgress = 0;
   String? _errorText;
   bool _openingRecentProject = true;
+  bool _isPickingKnowledgeFiles = false;
 
   @override
   void initState() {
@@ -48,20 +57,11 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _descriptionController.dispose();
+    _instructionsController.dispose();
     super.dispose();
   }
 
-  void _nextStep() {
-    if (_nameController.text.trim().isEmpty) {
-      setState(() => _errorText = AppLocale.t('project_name_required'));
-      return;
-    }
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() {
-      _step = 1;
-      _errorText = null;
-    });
-  }
 
   Future<void> _openRecentProject() async {
     try {
@@ -93,6 +93,66 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
     }
   }
 
+  Future<void> _pickKnowledgeFiles() async {
+    if (_isPickingKnowledgeFiles || _isCreating) return;
+    setState(() => _isPickingKnowledgeFiles = true);
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        withData: true,
+        type: FileType.custom,
+        allowedExtensions: _allowedKnowledgeExtensions.toList(),
+      );
+      if (!mounted || result == null) return;
+      final merged = <String, PlatformFile>{
+        for (final file in _knowledgeFiles) file.name: file,
+      };
+      final rejected = <String>[];
+      for (final file in result.files) {
+        final extension = (file.extension ?? '').toLowerCase();
+        if (!_allowedKnowledgeExtensions.contains(extension)) {
+          rejected.add(file.name);
+          continue;
+        }
+        if (file.size > 1024 * 1024) {
+          rejected.add(file.name + ' (supera 1 MB)');
+          continue;
+        }
+        merged[file.name] = file;
+      }
+      setState(() {
+        _knowledgeFiles
+          ..clear()
+          ..addAll(merged.values.take(8));
+        _errorText = rejected.isEmpty
+            ? null
+            : 'No se añadieron algunos archivos. Se admiten archivos de texto y código de hasta 1 MB.';
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _errorText = 'No se pudieron seleccionar los archivos: ' + error.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _isPickingKnowledgeFiles = false);
+    }
+  }
+
+  void _removeKnowledgeFile(PlatformFile file) {
+    setState(() {
+      _knowledgeFiles.removeWhere((item) => item.name == file.name);
+      _errorText = null;
+    });
+  }
+
+  Future<String> _readKnowledgeFile(PlatformFile file) async {
+    final bytes = file.bytes ??
+        (file.path != null ? await File(file.path!).readAsBytes() : null);
+    if (bytes == null) {
+      throw Exception('No se pudieron leer los datos de ' + file.name + '.');
+    }
+    return utf8.decode(bytes, allowMalformed: false);
+  }
+
   Future<void> _chooseLocalFolder() async {
     try {
       final path = await FilePicker.getDirectoryPath(
@@ -113,9 +173,16 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
 
   Future<void> _createProject() async {
     final name = _nameController.text.trim();
-    if (name.isEmpty || _isCreating) return;
-    if (_projectType == 'local' && _localDirectoryPath == null) {
-      setState(() => _errorText = AppLocale.t('local_folder_required'));
+    final description = _descriptionController.text.trim();
+    final instructions = _instructionsController.text.trim();
+    if (name.isEmpty || _isCreating) {
+      if (name.isEmpty) {
+        setState(() => _errorText = 'Escribe un nombre para el proyecto.');
+      }
+      return;
+    }
+    if (description.length > 500) {
+      setState(() => _errorText = 'La descripción no puede superar 500 caracteres.');
       return;
     }
 
@@ -125,40 +192,132 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
       _errorText = null;
     });
 
+    final partialErrors = <String>[];
+    LocalProjectImportResult? localImportResult;
+    String projectId = '';
+    var projectName = name;
+
     try {
-      // Keep the existing backend contract: project creation accepts a name.
-      // Local folder contents are then imported through POST /projects/:id/files.
-      final response = await ApiClient.post('/projects', {'name': name});
+      final response = await ApiClient.post('/projects', {
+        'name': name,
+        'description': description,
+      });
       final data = ApiClient.decode(response) as Map<String, dynamic>;
       final project = Map<String, dynamic>.from(data['project'] as Map);
-      final projectId = '${project['id']}';
-      final projectName = '${project['name'] ?? name}';
-      final sourcePath = _projectType == 'local' ? _localDirectoryPath : null;
+      projectId = project['id']?.toString() ?? '';
+      projectName = project['name']?.toString() ?? name;
+      if (projectId.isEmpty) {
+        throw Exception('El servidor no devolvió el identificador del proyecto.');
+      }
 
-      LocalProjectImportResult? importResult;
-      String? importError;
+      final referenceNames = _knowledgeFiles.map((file) => file.name).toList();
+      final notes = StringBuffer()
+        ..writeln('# ' + projectName)
+        ..writeln()
+        ..writeln('## Descripción del proyecto')
+        ..writeln(description.isEmpty ? 'Sin descripción todavía.' : description)
+        ..writeln()
+        ..writeln('## Instrucciones del proyecto')
+        ..writeln(
+          instructions.isEmpty
+              ? 'No hay instrucciones adicionales. Sigue las indicaciones de cada conversación.'
+              : instructions,
+        )
+        ..writeln()
+        ..writeln('## Archivos de referencia')
+        ..writeln(
+          referenceNames.isEmpty
+              ? 'Todavía no se han adjuntado archivos de referencia.'
+              : referenceNames.map((file) => '- ' + file).join('\n'),
+        )
+        ..writeln()
+        ..writeln('## Preferencias')
+        ..writeln('- Conserva las decisiones y convenciones indicadas en estas instrucciones.')
+        ..writeln('- Antes de reemplazar archivos, explica los cambios y conserva el trabajo existente.');
+
+      try {
+        final filesResponse = await ApiClient.get(
+          '/projects/' + Uri.encodeComponent(projectId) + '/files',
+        );
+        final filesData =
+            ApiClient.decode(filesResponse) as Map<String, dynamic>;
+        final files = (filesData['files'] as List? ?? [])
+            .whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row))
+            .toList();
+        Map<String, dynamic>? starter;
+        for (final file in files) {
+          if (file['path']?.toString() == 'NUMINATION.md') {
+            starter = file;
+            break;
+          }
+        }
+
+        if (starter != null && starter['id'] != null) {
+          await ApiClient.put(
+            '/projects/' + Uri.encodeComponent(projectId) + '/files/' +
+                Uri.encodeComponent(starter['id'].toString()),
+            {'content': notes.toString()},
+          );
+        } else {
+          await ApiClient.post(
+            '/projects/' + Uri.encodeComponent(projectId) + '/files',
+            {
+              'name': 'NUMINATION.md',
+              'path': 'NUMINATION.md',
+              'isDirectory': false,
+              'content': notes.toString(),
+            },
+          );
+        }
+      } catch (error) {
+        partialErrors.add('No se pudieron guardar las instrucciones del proyecto: ' + error.toString());
+      }
+
+      for (var index = 0; index < _knowledgeFiles.length; index++) {
+        final file = _knowledgeFiles[index];
+        try {
+          final content = await _readKnowledgeFile(file);
+          final safeName = file.name.replaceAll(
+            RegExp(r'[^A-Za-z0-9._-]'),
+            '_',
+          );
+          final referencePath = 'referencias/' +
+              (index + 1).toString().padLeft(2, '0') +
+              '-' +
+              safeName;
+          await ApiClient.post(
+            '/projects/' + Uri.encodeComponent(projectId) + '/files',
+            {
+              'name': safeName,
+              'path': referencePath,
+              'isDirectory': false,
+              'content': content,
+            },
+          );
+        } catch (error) {
+          partialErrors.add('No se pudo importar ' + file.name + ': ' + error.toString());
+        }
+        if (mounted) setState(() => _importProgress = index + 1);
+      }
+
+      final sourcePath = _localDirectoryPath;
       if (sourcePath != null) {
         try {
-          importResult = await LocalProjectSyncService.importDirectoryToCloud(
+          localImportResult = await LocalProjectSyncService.importDirectoryToCloud(
             projectId: projectId,
             directoryPath: sourcePath,
             onProgress: (current, total) {
               if (mounted) setState(() => _importProgress = current);
             },
           );
-        } catch (error) {
-          // Keep the created project accessible even if the import is partial.
-          importError = error.toString();
-        }
-
-        try {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString(
-            'numination.coder.localDirectory.$projectId',
+            'numination.coder.localDirectory.' + projectId,
             sourcePath,
           );
-        } catch (_) {
-          // The current route still receives sourcePath; persistence is optional.
+        } catch (error) {
+          partialErrors.add('La carpeta local se importó parcialmente: ' + error.toString());
         }
       }
 
@@ -175,24 +334,22 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
         ),
       );
 
-      if (importError != null) {
-        messenger?.showSnackBar(
-          SnackBar(
-            content: Text(
-              '${AppLocale.t('local_import_partial')} $importError',
-            ),
-            duration: const Duration(seconds: 7),
-          ),
+      final messages = <String>[];
+      if (partialErrors.isNotEmpty) {
+        messages.add(partialErrors.join('\n'));
+      }
+      if (localImportResult != null && localImportResult.skippedFiles > 0) {
+        messages.add(
+          AppLocale.t('import_summary')
+              .replaceAll('{imported}', localImportResult.importedFiles.toString())
+              .replaceAll('{skipped}', localImportResult.skippedFiles.toString()),
         );
-      } else if (importResult != null && importResult.skippedFiles > 0) {
+      }
+      if (messages.isNotEmpty) {
         messenger?.showSnackBar(
           SnackBar(
-            content: Text(
-              AppLocale.t('import_summary')
-                  .replaceAll('{imported}', '${importResult.importedFiles}')
-                  .replaceAll('{skipped}', '${importResult.skippedFiles}'),
-            ),
-            duration: const Duration(seconds: 6),
+            content: Text(messages.join('\n')),
+            duration: const Duration(seconds: 8),
           ),
         );
       }
@@ -206,10 +363,11 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
       if (!mounted) return;
       setState(() {
         _isCreating = false;
-        _errorText = 'No se pudo crear el proyecto: $error';
+        _errorText = 'No se pudo crear el proyecto: ' + error.toString();
       });
     }
   }
+
 
   String _folderDisplayName(String path) {
     final parts = path
@@ -237,406 +395,92 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
       );
     }
 
-    final isLocal = _projectType == 'local';
-    final canCreate = !isLocal || _localDirectoryPath != null;
-
-    Widget projectTypeCard({
-      required String value,
-      required IconData icon,
-      required String title,
-      required String description,
-    }) {
-      final selected = _projectType == value;
-      return Material(
-        color: selected
-            ? palette.accent.withValues(alpha: 0.09)
-            : palette.surface,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => setState(() {
-            _projectType = value;
-            _errorText = null;
-          }),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: selected ? palette.accent : palette.border,
-                width: selected ? 1.5 : 1,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? palette.accent.withValues(alpha: 0.15)
-                        : palette.surfaceAlt,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: selected ? palette.accent : palette.textSecondary,
-                  ),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: palette.textPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: TextStyle(
-                          color: palette.textSecondary,
-                          fontSize: 13,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  selected ? LucideIcons.circleCheck : LucideIcons.circle,
-                  color: selected ? palette.accent : palette.textSecondary,
-                  size: 21,
-                ),
-              ],
-            ),
+    InputDecoration fieldDecoration(String label, String hint) =>
+        InputDecoration(
+          labelText: label,
+          hintText: hint,
+          filled: true,
+          fillColor: palette.surfaceAlt,
+          labelStyle: TextStyle(color: palette.textSecondary),
+          hintStyle: TextStyle(color: palette.textSecondary),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 14,
           ),
-        ),
-      );
-    }
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: palette.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: palette.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: palette.accent, width: 1.2),
+          ),
+        );
 
     return Theme(
       data: buildTheme(palette),
       child: Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppBar(
         backgroundColor: palette.background,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: _step == 0
-              ? AppLocale.t('back')
-              : AppLocale.t('previous_step'),
-          onPressed: () {
-            if (_step == 1) {
-              setState(() => _step = 0);
-            } else {
-              Navigator.maybePop(context);
-            }
-          },
-          icon: Icon(LucideIcons.arrowLeft, color: palette.textPrimary),
-        ),
-        title: Text(
-          AppLocale.t('coder_new_project'),
-          style: TextStyle(
-            color: palette.textPrimary,
-            fontWeight: FontWeight.w700,
+        appBar: AppBar(
+          backgroundColor: palette.background,
+          elevation: 0,
+          leading: IconButton(
+            tooltip: 'Volver',
+            onPressed: _isCreating ? null : () => Navigator.maybePop(context),
+            icon: Icon(LucideIcons.arrowLeft, color: palette.textPrimary),
+          ),
+          title: Text(
+            'Coder · Nuevo proyecto',
+            style: TextStyle(
+              color: palette.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+            ),
           ),
         ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: palette.surfaceAlt,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: palette.border),
-              ),
-              child: Row(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 980),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
                 children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: palette.accent.withValues(alpha: 0.13),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      LucideIcons.code2,
-                      color: palette.accent,
-                      size: 21,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocale.t('workspace_eyebrow'),
-                          style: TextStyle(
-                            color: palette.accent,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.1,
-                          ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: palette.accent.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          AppLocale.t('workspace_title'),
-                          style: TextStyle(
-                            color: palette.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        child: Icon(
+                          LucideIcons.code2,
+                          color: palette.accent,
+                          size: 21,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          AppLocale.t('workspace_subtitle'),
-                          style: TextStyle(
-                            color: palette.textSecondary,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                _stepIndicator(
-                  palette,
-                  number: '1',
-                  label: AppLocale.t('step_name'),
-                  selected: _step == 0,
-                  complete: _step > 0,
-                ),
-                Expanded(child: Container(height: 1, color: palette.border)),
-                _stepIndicator(
-                  palette,
-                  number: '2',
-                  label: AppLocale.t('step_type'),
-                  selected: _step == 1,
-                  complete: false,
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: palette.border),
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: _step == 0
-                    ? Column(
-                        key: const ValueKey('project-name'),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 54,
-                            height: 54,
-                            decoration: BoxDecoration(
-                              color: palette.accent.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Icon(
-                              LucideIcons.code2,
-                              color: palette.accent,
-                              size: 28,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          Text(
-                            AppLocale.t('project_name_title'),
-                            style: TextStyle(
-                              color: palette.textPrimary,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            AppLocale.t('project_name_description'),
-                            style: TextStyle(
-                              color: palette.textSecondary,
-                              fontSize: 14,
-                              height: 1.45,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          TextField(
-                            controller: _nameController,
-                            autofocus: true,
-                            maxLength: 80,
-                            textInputAction: TextInputAction.next,
-                            onSubmitted: (_) => _nextStep(),
-                            cursorColor: palette.accent,
-                            style: TextStyle(color: palette.textPrimary),
-                            decoration: InputDecoration(
-                              hintText: AppLocale.t('project_name_hint'),
-                              labelText: AppLocale.t('project_name_label'),
-                              hintStyle: TextStyle(
-                                color: palette.textSecondary,
-                              ),
-                              labelStyle: TextStyle(
-                                color: palette.textSecondary,
-                              ),
-                              filled: true,
-                              fillColor: palette.surfaceAlt,
-                              prefixIcon: Icon(
-                                LucideIcons.folder,
-                                color: palette.textSecondary,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(14),
-                                borderSide: BorderSide.none,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        key: const ValueKey('project-type'),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocale.t('project_type_title'),
-                            style: TextStyle(
-                              color: palette.textPrimary,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            AppLocale.t('project_type_description'),
-                            style: TextStyle(
-                              color: palette.textSecondary,
-                              fontSize: 14,
-                              height: 1.45,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          projectTypeCard(
-                            value: 'cloud',
-                            icon: LucideIcons.cloud,
-                            title: AppLocale.t('cloud_project'),
-                            description: AppLocale.t(
-                              'cloud_project_description',
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          projectTypeCard(
-                            value: 'local',
-                            icon: LucideIcons.folderOpen,
-                            title: AppLocale.t('local_project'),
-                            description: AppLocale.t(
-                              'local_project_description',
-                            ),
-                          ),
-                          if (isLocal) ...[
-                            const SizedBox(height: 14),
-                            OutlinedButton.icon(
-                              onPressed: _isCreating
-                                  ? null
-                                  : _chooseLocalFolder,
-                              icon: const Icon(LucideIcons.folderOpen),
-                              label: Text(
-                                _localDirectoryPath == null
-                                    ? AppLocale.t('choose_local_folder')
-                                    : AppLocale.t('change_folder'),
-                              ),
-                            ),
-                            if (_localDirectoryPath != null) ...[
-                              const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.all(11),
-                                decoration: BoxDecoration(
-                                  color: palette.surfaceAlt,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      LucideIcons.folderCheck,
-                                      color: palette.accent,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        _folderDisplayName(
-                                          _localDirectoryPath!,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: palette.textPrimary,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.all(13),
-                              decoration: BoxDecoration(
-                                color: const Color(
-                                  0xFFFFB020,
-                                ).withValues(alpha: 0.09),
-                                border: Border.all(
-                                  color: const Color(
-                                    0xFFFFB020,
-                                  ).withValues(alpha: 0.42),
-                                ),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Icon(
-                                    LucideIcons.triangleAlert,
-                                    color: Color(0xFFFFB020),
-                                    size: 21,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      AppLocale.t('local_folder_warning'),
-                                      style: TextStyle(
-                                        color: palette.textPrimary,
-                                        fontSize: 13,
-                                        height: 1.45,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 8),
+                      ),
+                      const SizedBox(width: 13),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              AppLocale.t('local_sync_description'),
+                              'Crear proyecto',
+                              style: TextStyle(
+                                color: palette.textPrimary,
+                                fontSize: 21,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Organiza instrucciones, archivos y contexto en un espacio de trabajo.',
                               style: TextStyle(
                                 color: palette.textSecondary,
                                 fontSize: 12,
@@ -644,144 +488,464 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
                               ),
                             ),
                           ],
-                        ],
+                        ),
                       ),
-              ),
-            ),
-            if (_errorText != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _errorText!,
-                style: const TextStyle(color: Colors.redAccent, fontSize: 13),
-              ),
-            ],
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _isCreating
-                    ? null
-                    : (_step == 0
-                          ? _nextStep
-                          : (canCreate ? _createProject : null)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: palette.accent,
-                  foregroundColor: Colors.black,
-                  disabledBackgroundColor: palette.accent.withValues(
-                    alpha: 0.35,
+                    ],
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: _isCreating
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: NumiLoadingAnimation(),
+                  const SizedBox(height: 22),
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      border: Border.all(color: palette.border),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Nombre del proyecto',
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
                           ),
-                          const SizedBox(width: 10),
-                          Text(
-                            _projectType == 'local'
-                                ? AppLocale.t(
-                                    'importing_files',
-                                  ).replaceAll('{count}', '$_importProgress')
-                                : AppLocale.t('creating_project'),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _nameController,
+                          autofocus: desktop,
+                          maxLength: 100,
+                          enabled: !_isCreating,
+                          textInputAction: TextInputAction.next,
+                          cursorColor: palette.accent,
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontSize: 14,
+                          ),
+                          decoration: fieldDecoration(
+                            'Nombre',
+                            'Ej. Rediseño web Numination',
+                          ).copyWith(
+                            counterStyle: TextStyle(
+                              color: palette.textSecondary,
+                              fontSize: 10,
+                            ),
+                            prefixIcon: Icon(
+                              LucideIcons.folder,
+                              color: palette.textSecondary,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Descripción (opcional)',
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _descriptionController,
+                          enabled: !_isCreating,
+                          maxLength: 500,
+                          maxLines: 2,
+                          minLines: 1,
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontSize: 13,
+                          ),
+                          decoration: fieldDecoration(
+                            'Descripción',
+                            '¿De qué trata este proyecto?',
+                          ).copyWith(
+                            counterStyle: TextStyle(
+                              color: palette.textSecondary,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Instrucciones del proyecto',
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _instructionsController,
+                          enabled: !_isCreating,
+                          minLines: 4,
+                          maxLines: 8,
+                          maxLength: 10000,
+                          keyboardType: TextInputType.multiline,
+                          textCapitalization: TextCapitalization.sentences,
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontSize: 13,
+                            height: 1.45,
+                          ),
+                          decoration: fieldDecoration(
+                            'Instrucciones',
+                            'Define el tono, reglas, stack técnico o formato que Numination debe seguir siempre en este proyecto...',
+                          ).copyWith(
+                            alignLabelWithHint: true,
+                            counterStyle: TextStyle(
+                              color: palette.textSecondary,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Conocimiento y archivos',
+                                style: TextStyle(
+                                  color: palette.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              _knowledgeFiles.length.toString() + '/8',
+                              style: TextStyle(
+                                color: palette.textSecondary,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        CustomPaint(
+                          painter: _DashedOutlinePainter(
+                            color: palette.border,
+                            radius: 12,
+                          ),
+                          child: Material(
+                            color: palette.surfaceAlt.withValues(alpha: .35),
+                            borderRadius: BorderRadius.circular(12),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: _isCreating || _isPickingKnowledgeFiles
+                                  ? null
+                                  : _pickKnowledgeFiles,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 24,
+                                ),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          LucideIcons.upload,
+                                          color: palette.textSecondary,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Icon(
+                                          LucideIcons.paperclip,
+                                          color: palette.textSecondary,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Icon(
+                                          LucideIcons.fileText,
+                                          color: palette.textSecondary,
+                                          size: 18,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      _isPickingKnowledgeFiles
+                                          ? 'Abriendo selector de archivos…'
+                                          : 'Haz clic para seleccionar archivos',
+                                      style: TextStyle(
+                                        color: palette.textPrimary,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Texto, código, Markdown, CSV, JSON y YAML · Hasta 1 MB por archivo',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: palette.textSecondary,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (_knowledgeFiles.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          ..._knowledgeFiles.map(
+                            (file) => Container(
+                              margin: const EdgeInsets.only(bottom: 7),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: palette.surfaceAlt,
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: palette.border),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    LucideIcons.fileCode2,
+                                    size: 17,
+                                    color: palette.accent,
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          file.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: palette.textPrimary,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          (file.size / 1024).toStringAsFixed(0) + ' KB',
+                                          style: TextStyle(
+                                            color: palette.textSecondary,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Quitar archivo',
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: _isCreating
+                                        ? null
+                                        : () => _removeKnowledgeFile(file),
+                                    icon: const Icon(
+                                      LucideIcons.x,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            _step == 0
-                                ? AppLocale.t('next')
-                                : AppLocale.t('create_project'),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
+                        const SizedBox(height: 18),
+                        Divider(color: palette.border, height: 1),
+                        const SizedBox(height: 15),
+                        Row(
+                          children: [
+                            Icon(
+                              LucideIcons.folderSync,
+                              size: 18,
+                              color: palette.textSecondary,
                             ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Importar carpeta local (opcional)',
+                                    style: TextStyle(
+                                      color: palette.textPrimary,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    _localDirectoryPath == null
+                                        ? 'Puedes vincular una carpeta de este equipo al proyecto.'
+                                        : _folderDisplayName(_localDirectoryPath!),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: palette.textSecondary,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: _isCreating ? null : _chooseLocalFolder,
+                              icon: const Icon(
+                                LucideIcons.folderOpen,
+                                size: 16,
+                              ),
+                              label: Text(
+                                _localDirectoryPath == null
+                                    ? 'Elegir carpeta'
+                                    : 'Cambiar',
+                              ),
+                            ),
+                            if (_localDirectoryPath != null)
+                              IconButton(
+                                tooltip: 'Quitar carpeta',
+                                onPressed: _isCreating
+                                    ? null
+                                    : () => setState(
+                                          () => _localDirectoryPath = null,
+                                        ),
+                                icon: const Icon(LucideIcons.x, size: 16),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_errorText != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withValues(alpha: .08),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.redAccent.withValues(alpha: .3),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            LucideIcons.alertCircle,
+                            color: Colors.redAccent,
+                            size: 17,
                           ),
-                          const SizedBox(width: 8),
-                          Icon(
-                            _step == 0
-                                ? LucideIcons.arrowRight
-                                : LucideIcons.check,
-                            size: 18,
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              _errorText!,
+                              style: const TextStyle(
+                                color: Colors.redAccent,
+                                fontSize: 12,
+                                height: 1.4,
+                              ),
+                            ),
                           ),
                         ],
                       ),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      OutlinedButton(
+                        onPressed: _isCreating
+                            ? null
+                            : () => Navigator.maybePop(context),
+                        child: const Text('Cancelar'),
+                      ),
+                      const Spacer(),
+                      FilledButton.icon(
+                        onPressed: _isCreating ? null : _createProject,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(148, 46),
+                          backgroundColor: palette.textPrimary,
+                          foregroundColor: palette.background,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        icon: _isCreating
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(LucideIcons.check, size: 17),
+                        label: Text(
+                          _isCreating
+                              ? _localDirectoryPath != null
+                                  ? 'Importando ' + _importProgress.toString() + '…'
+                                  : 'Creando proyecto…'
+                              : 'Crear proyecto',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              AppLocale.t('wizard_footer'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: palette.textSecondary,
-                fontSize: 12,
-                height: 1.4,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
       ),
     );
   }
 
-  Widget _stepIndicator(
-    AppPalette palette, {
-    required String number,
-    required String label,
-    required bool selected,
-    required bool complete,
-  }) {
-    final color = selected || complete ? palette.accent : palette.textSecondary;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected || complete
-                  ? palette.accent.withValues(alpha: 0.15)
-                  : palette.surface,
-              border: Border.all(color: color.withValues(alpha: 0.75)),
-            ),
-            child: Text(
-              number,
-              style: TextStyle(
-                color: color,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: 7),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
+
+class _DashedOutlinePainter extends CustomPainter {
+  const _DashedOutlinePainter({
+    required this.color,
+    required this.radius,
+    this.dashLength = 6,
+    this.gapLength = 5,
+  });
+
+  final Color color;
+  final double radius;
+  final double dashLength;
+  final double gapLength;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final rect = Offset.zero & size;
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(rect.deflate(.5), Radius.circular(radius)),
+      );
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final end = (distance + dashLength).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += dashLength + gapLength;
+      }
+    }
   }
+
+  @override
+  bool shouldRepaint(covariant _DashedOutlinePainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.radius != radius ||
+      oldDelegate.dashLength != dashLength ||
+      oldDelegate.gapLength != gapLength;
 }
