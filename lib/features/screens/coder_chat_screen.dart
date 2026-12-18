@@ -2815,8 +2815,8 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
               ),
               icon: Icon(
                 _showDesktopExplorer
-                    ? LucideIcons.panelLeftClose
-                    : LucideIcons.panelLeftOpen,
+                    ? LucideIcons.folderOpen
+                    : LucideIcons.folderOpen,
                 size: 17,
                 color: palette.textSecondary,
               ),
@@ -2845,11 +2845,11 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                     final active = _desktopSelectedFile?.id == file.id;
                     final extension = file.path.split('.').last.toLowerCase();
                     final icon = switch (extension) {
-                      'tsx' || 'jsx' || 'ts' || 'js' => LucideIcons.atom,
-                      'css' || 'scss' => LucideIcons.braces,
-                      'html' => LucideIcons.code,
+                      'tsx' || 'jsx' || 'ts' || 'js' => LucideIcons.fileCode2,
+                      'css' || 'scss' => LucideIcons.code2,
+                      'html' => LucideIcons.code2,
                       'dart' => LucideIcons.code2,
-                      'json' => LucideIcons.braces,
+                      'json' => LucideIcons.code2,
                       _ => LucideIcons.fileCode2,
                     };
                     return InkWell(
@@ -2904,7 +2904,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
           visualDensity: VisualDensity.compact,
           onPressed: () => setState(() => _showDesktopExplorer = !_showDesktopExplorer),
           icon: Icon(
-            _showDesktopExplorer ? LucideIcons.panelLeftClose : LucideIcons.panelLeftOpen,
+            _showDesktopExplorer ? LucideIcons.folderOpen : LucideIcons.folderOpen,
             size: 17,
             color: palette.textSecondary,
           ),
@@ -5075,4 +5075,118 @@ class _CoderThinkingState extends State<_CoderThinking>
       },
     );
   }
+}
+
+
+class _DesktopModeSwitch extends StatelessWidget {
+  const _DesktopModeSwitch({
+    required this.codeSelected,
+    required this.palette,
+    required this.onCode,
+    required this.onChat,
+  });
+
+  final bool codeSelected;
+  final AppPalette palette;
+  final VoidCallback onCode;
+  final VoidCallback onChat;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget option({
+      required String label,
+      required IconData icon,
+      required bool selected,
+      required VoidCallback onTap,
+    }) {
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+            decoration: BoxDecoration(
+              color: selected ? const Color(0xFFF3F3F1) : Colors.transparent,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 14,
+                  color: selected ? const Color(0xFF171717) : palette.textSecondary,
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: selected ? const Color(0xFF171717) : palette.textSecondary,
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: 196,
+      height: 36,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0xFF242424),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFF343434)),
+      ),
+      child: Row(
+        children: [
+          option(
+            label: 'Código',
+            icon: LucideIcons.code2,
+            selected: codeSelected,
+            onTap: onCode,
+          ),
+          option(
+            label: 'Chat',
+            icon: LucideIcons.messagesSquare,
+            selected: !codeSelected,
+            onTap: onChat,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoderCheckerboardPainter extends CustomPainter {
+  const _CoderCheckerboardPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const tile = 18.0;
+    final basePaint = Paint()..color = const Color(0xFF171717);
+    final alternatePaint = Paint()..color = const Color(0xFF1D1D1D);
+    canvas.drawRect(Offset.zero & size, basePaint);
+
+    for (var row = 0; row * tile < size.height; row++) {
+      for (var column = 0; column * tile < size.width; column++) {
+        if ((row + column).isEven) continue;
+        canvas.drawRect(
+          Rect.fromLTWH(column * tile, row * tile, tile, tile),
+          alternatePaint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CoderCheckerboardPainter oldDelegate) => false;
 }
