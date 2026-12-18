@@ -948,7 +948,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 color: palette.textPrimary,
                 onTap: () {
                   _openDrawerModule(
-                    (desktopSheet) => ProjectsScreen(desktopSheet: desktopSheet),
+                    (desktopSheet) => ProjectsScreen(desktopSheet: desktopSheet, onOpenChat: widget.onSelectChat),
                   );
                 },
               ),
