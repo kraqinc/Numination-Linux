@@ -2582,9 +2582,9 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final showPreview = constraints.maxWidth >= 700;
+                final showPreview = constraints.maxWidth >= 620;
                 final previewWidth = (constraints.maxWidth * .27)
-                    .clamp(250.0, 410.0)
+                    .clamp(220.0, 410.0)
                     .toDouble();
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
