@@ -6,6 +6,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../core/api.dart';
 import '../../core/theme_controller.dart';
+import '../../core/theme.dart';
 import '../widgets/numi_skeleton.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
