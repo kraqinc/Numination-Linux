@@ -3220,37 +3220,57 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                child: Focus(
-                  onKeyEvent: (node, event) {
-                    if (event is KeyDownEvent &&
-                        event.logicalKey == LogicalKeyboardKey.enter &&
-                        !HardwareKeyboard.instance.isShiftPressed) {
-                      if (!_isSending) _sendMessage();
-                      return KeyEventResult.handled;
-                    }
-                    return KeyEventResult.ignored;
-                  },
-                  child: TextField(
-                    controller: _messageController,
-                    focusNode: _messageFocusNode,
-                    minLines: 1,
-                    maxLines: 4,
-                    textCapitalization: TextCapitalization.sentences,
-                    keyboardType: TextInputType.multiline,
-                    textInputAction: TextInputAction.send,
-                    cursorColor: palette.accent,
-                    style: TextStyle(color: palette.textPrimary, fontSize: 13, height: 1.4),
-                    decoration: InputDecoration(
-                      hintText: 'Pide un cambio o diseña con código…',
-                      hintStyle: TextStyle(color: palette.textSecondary, fontSize: 13),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      isCollapsed: true,
-                      contentPadding: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.surfaceAlt,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Focus(
+                    onKeyEvent: (node, event) {
+                      if (event is KeyDownEvent &&
+                          event.logicalKey == LogicalKeyboardKey.enter &&
+                          !HardwareKeyboard.instance.isShiftPressed) {
+                        if (!_isSending) _sendMessage();
+                        return KeyEventResult.handled;
+                      }
+                      return KeyEventResult.ignored;
+                    },
+                    child: TextField(
+                      controller: _messageController,
+                      focusNode: _messageFocusNode,
+                      minLines: 1,
+                      maxLines: 4,
+                      textCapitalization: TextCapitalization.sentences,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.send,
+                      cursorColor: palette.accent,
+                      style: TextStyle(
+                        color: palette.textPrimary,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Pide un cambio o diseña con código…',
+                        hintStyle: TextStyle(
+                          color: palette.textSecondary,
+                          fontSize: 13,
+                        ),
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        isCollapsed: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      onSubmitted: (_) {
+                        if (!_isSending) _sendMessage();
+                      },
                     ),
-                    onSubmitted: (_) { if (!_isSending) _sendMessage(); },
                   ),
                 ),
               ),
@@ -5070,6 +5090,7 @@ class _CoderMessageBubble extends ConsumerWidget {
           ? Alignment.centerRight
           : Alignment.centerLeft,
       child: Container(
+        width: double.infinity,
         margin: const EdgeInsets.symmetric(vertical: 5),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.sizeOf(context).width * .9,
@@ -5119,11 +5140,18 @@ class _CoderMessageBubble extends ConsumerWidget {
               )
             else
               Container(
-                padding: const EdgeInsets.all(13),
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: palette.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: palette.border),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(
+                    color: palette.border,
+                    width: 1,
+                  ),
                 ),
                 child: AiResponse(
                   text: message.text,
