@@ -30,6 +30,19 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   List<ChatSession> _chats = [];
   final Set<String> _expandedProjects = <String>{};
   String? _errorText;
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  List<Project> get _visibleProjects => _projects.where((project) {
+    final value = '${project.name} ${project.description}'.toLowerCase();
+    return value.contains(_query);
+  }).toList(growable: false);
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -121,6 +134,31 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           AppLocale.t('projects'),
           style: TextStyle(color: palette.textPrimary),
         ),
+        actions: [
+          IconButton(tooltip: 'Actualizar proyectos', onPressed: _load, icon: const Icon(LucideIcons.refreshCw)),
+          const SizedBox(width: 8),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(64),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+              style: TextStyle(color: palette.textPrimary),
+              decoration: InputDecoration(
+                hintText: 'Buscar proyectos...',
+                prefixIcon: const Icon(LucideIcons.search, size: 19),
+                suffixIcon: _query.isEmpty ? null : IconButton(icon: const Icon(LucideIcons.x), onPressed: () { _searchController.clear(); setState(() => _query = ''); }),
+                filled: true,
+                fillColor: palette.surface,
+                contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: palette.border)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: palette.border)),
+              ),
+            ),
+          ),
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _createProject,
@@ -152,13 +190,18 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                       ),
                     ],
                   )
+                : _visibleProjects.isEmpty
+                ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
+                    SizedBox(height: MediaQuery.sizeOf(context).height * .24),
+                    _EmptyProjectsState(errorText: _query.isEmpty ? _errorText : 'No hay proyectos que coincidan con la búsqueda.', palette: palette),
+                  ])
                 : ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
-                    itemCount: _projects.length,
+                    itemCount: _visibleProjects.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      final project = _projects[index];
+                      final project = _visibleProjects[index];
                       final expanded = _expandedProjects.contains(project.id);
                       final chats = _chatsForProject(project);
 
