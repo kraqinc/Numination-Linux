@@ -471,7 +471,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     }
   }
 
-  Future<void> _loadFiles() async {
+  Future<void> _loadFiles({bool preserveLocalChanges = true}) async {
     if (mounted) {
       setState(() {
         _loadingFiles = true;
@@ -491,23 +491,28 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
 
       if (!mounted) return;
 
-      // Keep pending local edits and removals while refreshing the remote tree.
-      final mergedFiles = remoteFiles
-          .where((file) => !_lastDeletedPaths.contains(file.path))
-          .toList();
-      for (final changedPath in _lastChangedPaths) {
-        final localFile = _files.where(
-          (file) => !file.isDirectory && file.path == changedPath,
-        );
-        if (localFile.isEmpty) continue;
-        final replacement = localFile.first;
-        final existingIndex = mergedFiles.indexWhere(
-          (file) => !file.isDirectory && file.path == changedPath,
-        );
-        if (existingIndex >= 0) {
-          mergedFiles[existingIndex] = replacement;
-        } else {
-          mergedFiles.add(replacement);
+      // A normal refresh keeps local pending edits; an applied proposal trusts
+      // the committed version returned by the server.
+      final mergedFiles = preserveLocalChanges
+          ? remoteFiles
+                .where((file) => !_lastDeletedPaths.contains(file.path))
+                .toList()
+          : remoteFiles.toList();
+      if (preserveLocalChanges) {
+        for (final changedPath in _lastChangedPaths) {
+          final localFile = _files.where(
+            (file) => !file.isDirectory && file.path == changedPath,
+          );
+          if (localFile.isEmpty) continue;
+          final replacement = localFile.first;
+          final existingIndex = mergedFiles.indexWhere(
+            (file) => !file.isDirectory && file.path == changedPath,
+          );
+          if (existingIndex >= 0) {
+            mergedFiles[existingIndex] = replacement;
+          } else {
+            mergedFiles.add(replacement);
+          }
         }
       }
 
@@ -537,16 +542,35 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         }
       }
 
+      if (!preserveLocalChanges && desktopPlatform && _lastChangedPaths.isNotEmpty) {
+        for (final changedPath in _lastChangedPaths) {
+          for (final file in mergedFiles) {
+            if (!file.isDirectory && file.path == changedPath) {
+              selectedDesktopFile = file;
+              break;
+            }
+          }
+          if (selectedDesktopFile != null &&
+              _lastChangedPaths.contains(selectedDesktopFile.path)) {
+            break;
+          }
+        }
+      }
+
       setState(() {
         _files = mergedFiles;
         _loadingFiles = false;
         if (desktopPlatform) {
           final openPaths = _desktopOpenFiles.map((file) => file.path).toSet();
+          final changedPaths = preserveLocalChanges
+              ? <String>{}
+              : _lastChangedPaths.toSet();
           _desktopOpenFiles
             ..clear()
             ..addAll(
               mergedFiles.where(
-                (file) => !file.isDirectory && openPaths.contains(file.path),
+                (file) => !file.isDirectory &&
+                    (openPaths.contains(file.path) || changedPaths.contains(file.path)),
               ),
             );
           _desktopSelectedFile = selectedDesktopFile;
@@ -990,7 +1014,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
       _hasChanges = changedPaths.isNotEmpty || deletedPaths.isNotEmpty;
       _publishedBranch = null;
     });
-    await _loadFiles();
+    await _loadFiles(preserveLocalChanges: false);
     await _loadPreviewLink();
     final localPath = _localDirectoryPath;
     if (localPath != null && _hasChanges) {
