@@ -137,6 +137,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           style: TextStyle(color: palette.textPrimary),
         ),
         actions: [
+          if (widget.desktopSheet) FilledButton.icon(onPressed: _createProject, icon: const Icon(LucideIcons.plus, size: 18), label: const Text('Nuevo proyecto')),
           IconButton(tooltip: 'Actualizar proyectos', onPressed: _load, icon: const Icon(LucideIcons.refreshCw)),
           if (widget.desktopSheet) IconButton(tooltip: 'Cerrar', onPressed: () => Navigator.of(context).pop(), icon: const Icon(LucideIcons.x)),
           const SizedBox(width: 8),
@@ -163,7 +164,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: widget.desktopSheet ? null : FloatingActionButton(
         onPressed: _createProject,
         backgroundColor: palette.accent,
         child: const Icon(NumiIcons.add, color: Colors.black),
