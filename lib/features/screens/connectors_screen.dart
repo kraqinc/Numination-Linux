@@ -40,6 +40,7 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
   bool _loading = true;
   bool _busy = false;
   String _query = '';
+  String _category = 'all';
   String? _error;
   String? _callbackUrl;
   bool _encryptionConfigured = false;
@@ -109,17 +110,19 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
   bool _isConnected(String id) => _providers[id]?['connected'] == true;
   bool _isConfigured(String id) => _providers[id]?['configured'] == true;
 
-  List<String> get _visibleProviderIds {
-    if (_query.isEmpty) return _providerIds;
-    return _providerIds
-        .where((id) {
-          final provider = _providers[id] ?? const <String, dynamic>{};
-          final email = provider['accountEmail']?.toString() ?? '';
-          final text = '${_label(id)} ${_description(id)} $email'.toLowerCase();
-          return text.contains(_query);
-        })
-        .toList(growable: false);
-  }
+  List<String> get _visibleProviderIds => _providerIds.where((id) {
+    final provider = _providers[id] ?? const <String, dynamic>{};
+    final email = provider['accountEmail']?.toString() ?? '';
+    final text = '${_label(id)} ${_description(id)} $email'.toLowerCase();
+    final matchesQuery = _query.isEmpty || text.contains(_query);
+    final matchesCategory = switch (_category) {
+      'productivity' => ['google', 'microsoft', 'notion', 'linear'].contains(id),
+      'code' => ['github', 'vercel', 'supabase'].contains(id),
+      'files' => ['google', 'microsoft', 'notion', 'figma', 'supabase'].contains(id),
+      _ => true,
+    };
+    return matchesQuery && matchesCategory;
+  }).toList(growable: false);
 
   Future<void> _startConnection(String provider) async {
     final confirmed = await showDialog<bool>(
@@ -752,103 +755,46 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
     );
   }
 
-  Widget _connectorRow(String id, AppPalette palette) {
+  Widget _connectorCard(String id, AppPalette palette) {
     final connected = _isConnected(id);
     final configured = _isConfigured(id);
     final email = _providers[id]?['accountEmail']?.toString();
     final subtitle = connected && email != null && email.isNotEmpty
         ? 'Conectado · $email'
-        : connected
-        ? 'Conectado · ${_description(id)}'
         : _description(id);
-
-    return Column(
-      children: [
-        InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            if (connected) {
-              unawaited(_showConnectorActions(id));
-            } else if (configured) {
-              unawaited(_startConnection(id));
-            } else {
-              unawaited(_showProviderSetup(id));
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
-            child: Row(
-              children: [
-                _brandTile(id, palette),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _label(id),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: palette.textPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: connected
-                              ? palette.accent
-                              : palette.textSecondary,
-                          fontSize: 13,
-                          height: 1.25,
-                        ),
-                      ),
-                      if (!connected && !configured) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          'Requiere configuración previa',
-                          style: TextStyle(
-                            color: palette.textSecondary,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  tooltip: connected
-                      ? 'Opciones de ${_label(id)}'
-                      : configured
-                      ? 'Conectar ${_label(id)}'
-                      : 'Configurar ${_label(id)}',
-                  onPressed: () {
-                    if (connected || !configured) {
-                      unawaited(_showConnectorActions(id));
-                    } else {
-                      unawaited(_startConnection(id));
-                    }
-                  },
-                  icon: Icon(
-                    configured && !connected
-                        ? LucideIcons.plus
-                        : LucideIcons.ellipsis,
-                    size: configured && !connected ? 27 : 23,
-                    color: palette.textSecondary,
-                  ),
-                ),
+    return Material(
+      color: palette.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          if (connected) { unawaited(_showConnectorActions(id)); }
+          else if (configured) { unawaited(_startConnection(id)); }
+          else { unawaited(_showProviderSetup(id)); }
+        },
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: palette.border)),
+          child: Row(children: [
+            _brandTile(id, palette, size: 48),
+            const SizedBox(width: 14),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_label(id), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: palette.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 5),
+              Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: connected ? palette.accent : palette.textSecondary, fontSize: 12, height: 1.35)),
+              if (!connected && !configured) ...[
+                const SizedBox(height: 4),
+                Text('Requiere configuración previa', style: TextStyle(color: palette.textSecondary, fontSize: 11)),
               ],
-            ),
-          ),
+            ])),
+            const SizedBox(width: 12),
+            if (connected)
+              OutlinedButton(onPressed: () => unawaited(_showConnectorActions(id)), child: const Text('Gestionar'))
+            else
+              FilledButton(onPressed: () => unawaited(configured ? _startConnection(id) : _showProviderSetup(id)), child: Text(configured ? 'Conectar' : 'Configurar')),
+          ]),
         ),
-        Divider(height: 1, thickness: 1, color: palette.border),
-      ],
+      ),
     );
   }
 
@@ -856,267 +802,69 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
   Widget build(BuildContext context) {
     final palette = ref.watch(appPaletteProvider);
     final visibleIds = _visibleProviderIds;
-    final connectedIds = visibleIds.where(_isConnected).toList(growable: false);
+    final connectedCount = _providerIds.where(_isConnected).length;
 
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppBar(
         automaticallyImplyLeading: !widget.desktopSheet,
         backgroundColor: palette.background,
-        centerTitle: true,
-        leading: IconButton(
-          tooltip: 'Volver',
-          onPressed: () => Navigator.maybePop(context),
-          icon: Container(
-            width: 42,
-            height: 42,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: palette.surfaceAlt,
-              shape: BoxShape.circle,
-              border: Border.all(color: palette.border),
-            ),
-            child: Icon(
-              LucideIcons.arrowLeft,
-              color: palette.textPrimary,
-              size: 21,
-            ),
-          ),
-        ),
-        title: Text(
-          'Conectores',
-          style: TextStyle(
-            color: palette.textPrimary,
-            fontWeight: FontWeight.w700,
-            fontSize: 19,
-          ),
-        ),
+        elevation: 0,
+        title: Text('Conectores', style: TextStyle(color: palette.textPrimary, fontWeight: FontWeight.w700)),
         actions: [
-          if (widget.desktopSheet)
-            IconButton(
-              tooltip: 'Cerrar',
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close_rounded),
-            ),
-
-          IconButton(
-            tooltip: 'Actualizar conexiones',
-            onPressed: () => unawaited(_load()),
-            icon: Icon(
-              LucideIcons.refreshCw,
-              color: palette.textPrimary,
-              size: 20,
-            ),
-          ),
+          IconButton(tooltip: 'Actualizar conexiones', onPressed: () => unawaited(_load()), icon: const Icon(LucideIcons.refreshCw)),
+          if (widget.desktopSheet) IconButton(tooltip: 'Cerrar', onPressed: () => Navigator.of(context).pop(), icon: const Icon(LucideIcons.x)),
+          const SizedBox(width: 8),
         ],
-      ),
-      bottomNavigationBar: Container(
-        color: palette.background,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-            child: Container(
-              height: 58,
-              padding: const EdgeInsets.symmetric(horizontal: 17),
-              decoration: BoxDecoration(
-                color: palette.surfaceAlt,
-                border: Border.all(color: palette.border),
-                borderRadius: BorderRadius.circular(32),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    LucideIcons.search,
-                    color: palette.textSecondary,
-                    size: 23,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (value) =>
-                          setState(() => _query = value.trim().toLowerCase()),
-                      style: TextStyle(
-                        color: palette.textPrimary,
-                        fontSize: 15,
-                      ),
-                      cursorColor: palette.accent,
-                      decoration: InputDecoration(
-                        hintText: 'Buscar conectores',
-                        hintStyle: TextStyle(
-                          color: palette.textSecondary,
-                          fontSize: 15,
-                        ),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ),
-                  if (_query.isNotEmpty)
-                    IconButton(
-                      tooltip: 'Limpiar búsqueda',
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() => _query = '');
-                      },
-                      icon: Icon(
-                        LucideIcons.x,
-                        size: 19,
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
       body: _loading && _providers.isEmpty
           ? const Center(child: NumiSkeleton(kind: NumiSkeletonKind.connectors))
           : _error != null && _providers.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(26),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _error!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: palette.textPrimary),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: _load,
-                      child: const Text('Reintentar'),
-                    ),
-                  ],
-                ),
-              ),
-            )
+          ? Center(child: Padding(padding: const EdgeInsets.all(26), child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: palette.textPrimary)),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: _load, child: const Text('Reintentar')),
+            ])))
           : RefreshIndicator(
               onRefresh: _load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(28, 6, 28, 28),
-                children: [
-                  if (connectedIds.isNotEmpty) ...[
-                    _sectionTitle(
-                      'Instalados',
-                      palette,
-                      count: '${connectedIds.length}',
-                    ),
-                    SizedBox(
-                      height: 91,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: connectedIds.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 14),
-                        itemBuilder: (context, index) {
-                          final id = connectedIds[index];
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () => unawaited(_showConnectorActions(id)),
-                            child: SizedBox(
-                              width: 66,
-                              child: Column(
-                                children: [
-                                  _brandTile(id, palette, size: 58),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    _label(id)
-                                        .replaceAll(' Workspace', '')
-                                        .replaceAll(
-                                          'Microsoft 365',
-                                          'Microsoft',
-                                        ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: palette.textSecondary,
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                  _sectionTitle(
-                    'Servicios disponibles',
-                    palette,
-                    count: '${visibleIds.length}',
-                  ),
+              child: LayoutBuilder(builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 900 ? 2 : 1;
+                final cardWidth = (constraints.maxWidth - 56 - (columns - 1) * 16) / columns;
+                return ListView(padding: const EdgeInsets.fromLTRB(28, 12, 28, 30), children: [
+                  Text('Conecta tus herramientas externas', style: TextStyle(color: palette.textPrimary, fontSize: 24, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Text('Da a Numination contexto directo para trabajar con tus servicios.', style: TextStyle(color: palette.textSecondary, fontSize: 14)),
+                  const SizedBox(height: 22),
+                  Row(children: [
+                    SizedBox(width: constraints.maxWidth > 680 ? 360 : constraints.maxWidth, child: TextField(
+                      controller: _searchController,
+                      onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+                      style: TextStyle(color: palette.textPrimary),
+                      decoration: InputDecoration(hintText: 'Buscar conectores...', prefixIcon: const Icon(LucideIcons.search, size: 19), filled: true, fillColor: palette.surface, contentPadding: const EdgeInsets.symmetric(vertical: 13), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: palette.border)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: palette.border))),
+                    )),
+                    const Spacer(),
+                    Text('$connectedCount conectados', style: TextStyle(color: palette.textSecondary, fontSize: 12)),
+                  ]),
+                  const SizedBox(height: 16),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    _ConnectorFilter(label: 'Todos', selected: _category == 'all', onTap: () => setState(() => _category = 'all'), palette: palette),
+                    _ConnectorFilter(label: 'Productividad', selected: _category == 'productivity', onTap: () => setState(() => _category = 'productivity'), palette: palette),
+                    _ConnectorFilter(label: 'Código', selected: _category == 'code', onTap: () => setState(() => _category = 'code'), palette: palette),
+                    _ConnectorFilter(label: 'Archivos', selected: _category == 'files', onTap: () => setState(() => _category = 'files'), palette: palette),
+                  ]),
+                  const SizedBox(height: 22),
                   if (visibleIds.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 44),
-                      child: Column(
-                        children: [
-                          Icon(
-                            LucideIcons.searchX,
-                            size: 32,
-                            color: palette.textSecondary,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'No encontramos ningún conector',
-                            style: TextStyle(
-                              color: palette.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Prueba escribiendo otro nombre.',
-                            style: TextStyle(
-                              color: palette.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
+                    Padding(padding: const EdgeInsets.symmetric(vertical: 54), child: Column(children: [const Icon(LucideIcons.searchX, size: 34), const SizedBox(height: 12), Text('No encontramos conectores', style: TextStyle(color: palette.textPrimary, fontWeight: FontWeight.w600)), const SizedBox(height: 4), Text('Prueba con otra búsqueda o categoría.', style: TextStyle(color: palette.textSecondary))]))
                   else
-                    ...visibleIds.map((id) => _connectorRow(id, palette)),
-                  const SizedBox(height: 20),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        _encryptionConfigured
-                            ? LucideIcons.shieldCheck
-                            : LucideIcons.shieldAlert,
-                        size: 17,
-                        color: _encryptionConfigured
-                            ? palette.accent
-                            : palette.textSecondary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _encryptionConfigured
-                              ? 'El sistema de cifrado está configurado correctamente. Recuerda revisar los permisos del servicio antes de autorizar.'
-                              : 'El servidor requiere finalizar la configuración de seguridad y autenticación. Una cuenta aparecerá como conectada únicamente al completar el acceso.',
-                          style: TextStyle(
-                            color: palette.textSecondary,
-                            fontSize: 11,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    Wrap(spacing: 16, runSpacing: 16, children: visibleIds.map((id) => SizedBox(width: cardWidth, child: _connectorCard(id, palette))).toList(growable: false)),
+                  const SizedBox(height: 24),
+                  Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: palette.border)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(_encryptionConfigured ? LucideIcons.shieldCheck : LucideIcons.shieldAlert, size: 18, color: _encryptionConfigured ? palette.accent : palette.textSecondary),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(_encryptionConfigured ? 'El cifrado está configurado. Revisa siempre los permisos que solicita cada proveedor antes de autorizar.' : 'Falta completar la configuración de seguridad del servidor. Los conectores no configurados se muestran como pendientes y no simulan una conexión.', style: TextStyle(color: palette.textSecondary, fontSize: 12, height: 1.45))),
+                  ])),
+                ]);
+              }),
             ),
     );
   }
@@ -1147,4 +895,15 @@ class _ConnectorResource {
   final String label;
   final String resource;
   final IconData icon;
+}
+
+
+class _ConnectorFilter extends StatelessWidget {
+  const _ConnectorFilter({required this.label, required this.selected, required this.onTap, required this.palette});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final AppPalette palette;
+  @override
+  Widget build(BuildContext context) => Material(color: selected ? palette.textPrimary : palette.surface, borderRadius: BorderRadius.circular(24), child: InkWell(borderRadius: BorderRadius.circular(24), onTap: onTap, child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9), decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: selected ? palette.textPrimary : palette.border)), child: Text(label, style: TextStyle(color: selected ? palette.background : palette.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)))));
 }
