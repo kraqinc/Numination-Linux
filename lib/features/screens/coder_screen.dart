@@ -489,6 +489,7 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
+                  if (!(widget.modal && desktop)) ...[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -533,6 +534,7 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
                     ],
                   ),
                   const SizedBox(height: 22),
+                  ],
                   Container(
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
