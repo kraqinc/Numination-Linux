@@ -15,10 +15,11 @@ import '../../core/theme_controller.dart';
 import 'coder_chat_screen.dart';
 
 class CoderScreen extends ConsumerStatefulWidget {
-  const CoderScreen({super.key, this.createNew = false, this.initialPrompt});
+  const CoderScreen({super.key, this.createNew = false, this.initialPrompt, this.modal = false});
 
   final bool createNew;
   final String? initialPrompt;
+  final bool modal;
 
   @override
   ConsumerState<CoderScreen> createState() => _CoderScreenState();
@@ -392,6 +393,13 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
       );
     }
 
+    final dialogHeight = (MediaQuery.sizeOf(context).height - 48)
+        .clamp(320.0, 700.0)
+        .toDouble();
+    final dialogWidth = MediaQuery.sizeOf(context).width > 680
+        ? 635.0
+        : MediaQuery.sizeOf(context).width - 48;
+
     InputDecoration fieldDecoration(String label, String hint) =>
         InputDecoration(
           labelText: label,
@@ -418,11 +426,9 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
           ),
         );
 
-    return Theme(
-      data: buildTheme(palette),
-      child: Scaffold(
-        backgroundColor: palette.background,
-        appBar: AppBar(
+    final scaffold = Scaffold(
+        backgroundColor: widget.modal && desktop ? palette.surface : palette.background,
+        appBar: widget.modal && desktop ? null : AppBar(
           backgroundColor: palette.background,
           elevation: 0,
           leading: IconButton(
@@ -446,6 +452,43 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
                 children: [
+                  if (widget.modal && desktop) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Crear proyecto',
+                                style: TextStyle(
+                                  color: palette.textPrimary,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Organiza instrucciones, archivos y contexto para tu espacio de trabajo.',
+                                style: TextStyle(
+                                  color: palette.textSecondary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Cerrar',
+                          onPressed: _isCreating
+                              ? null
+                              : () => Navigator.maybePop(context),
+                          icon: const Icon(LucideIcons.x, size: 18),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -901,6 +944,31 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
           ),
         ),
       ),
+    );
+    return Theme(
+      data: buildTheme(palette),
+      child: widget.modal && desktop
+          ? Dialog(
+              backgroundColor: palette.surface,
+              surfaceTintColor: Colors.transparent,
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 24,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: palette.border),
+              ),
+              child: SizedBox(
+                width: dialogWidth,
+                height: dialogHeight,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: scaffold,
+                ),
+              ),
+            )
+          : scaffold,
     );
   }
 
