@@ -36,6 +36,7 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
   ];
 
   final Map<String, Map<String, dynamic>> _providers = {};
+  final Set<String> _connectingProviders = <String>{};
   final TextEditingController _searchController = TextEditingController();
   bool _loading = true;
   bool _busy = false;
@@ -143,7 +144,8 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted || _connectingProviders.contains(provider)) return;
+    setState(() => _connectingProviders.add(provider));
 
     try {
       final response = await ApiClient.post('/integrations/start', {
@@ -184,6 +186,12 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
       await _load(silent: true);
+    } finally {
+      if (mounted) {
+        setState(() => _connectingProviders.remove(provider));
+      } else {
+        _connectingProviders.remove(provider);
+      }
     }
   }
 
@@ -727,6 +735,7 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
   Widget _connectorCard(String id, AppPalette palette) {
     final connected = _isConnected(id);
     final configured = _isConfigured(id);
+    final connecting = _connectingProviders.contains(id);
     final email = _providers[id]?['accountEmail']?.toString();
     final subtitle = connected && email != null && email.isNotEmpty
         ? 'Conectado · $email'
@@ -737,6 +746,7 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
+          if (connecting) return;
           if (connected) { unawaited(_showConnectorActions(id)); }
           else if (configured) { unawaited(_startConnection(id)); }
           else { unawaited(_showProviderSetup(id)); }
@@ -760,7 +770,7 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
             if (connected)
               OutlinedButton(onPressed: () => unawaited(_showConnectorActions(id)), child: const Text('Gestionar'))
             else
-              FilledButton(onPressed: () => unawaited(configured ? _startConnection(id) : _showProviderSetup(id)), child: Text(configured ? 'Conectar' : 'Configurar')),
+              FilledButton(onPressed: connecting ? null : () => unawaited(configured ? _startConnection(id) : _showProviderSetup(id)), child: Text(connecting ? 'Conectando…' : configured ? 'Conectar' : 'Configurar')),
           ]),
         ),
       ),
