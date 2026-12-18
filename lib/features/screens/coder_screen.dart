@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -221,12 +222,18 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = ref.watch(appPaletteProvider);
+    final desktop = Platform.isWindows || Platform.isLinux || Platform.isMacOS;
+    final palette = desktop
+        ? AppPalette.of(AppThemeMode.dark)
+        : ref.watch(appPaletteProvider);
 
     if (_openingRecentProject) {
-      return Scaffold(
-        backgroundColor: palette.background,
-        body: Center(child: CircularProgressIndicator(color: palette.accent)),
+      return Theme(
+        data: buildTheme(palette),
+        child: Scaffold(
+          backgroundColor: palette.background,
+          body: Center(child: CircularProgressIndicator(color: palette.accent)),
+        ),
       );
     }
 
@@ -316,7 +323,9 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
       );
     }
 
-    return Scaffold(
+    return Theme(
+      data: buildTheme(palette),
+      child: Scaffold(
       backgroundColor: palette.background,
       appBar: AppBar(
         backgroundColor: palette.background,
@@ -724,6 +733,7 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
