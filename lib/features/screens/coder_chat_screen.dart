@@ -2573,7 +2573,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     ).showSnackBar(SnackBar(content: Text('Mensaje copiado')));
   }
 
-  Future<void> _openPreview({bool embedded = false}) async {
+  Future<void> _openPreview() async {
     if (_openingPreview) return;
 
     setState(() => _openingPreview = true);
@@ -2598,30 +2598,22 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
             context,
           ).showSnackBar(SnackBar(content: Text(reason)));
         }
-
         return;
       }
 
       final url = _canonicalPreviewUrl(rawUrl);
-
       ref
           .read(coderPreviewProvider(widget.projectId).notifier)
           .setPreview(ready: true, url: url, message: null);
 
       if (!mounted) return;
 
-      if (embedded) {
-        setState(() => _desktopPreviewRevision++);
-      } else {
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => CoderPreviewScreen(
-              previewUrl: url,
-              projectName: widget.projectName,
-            ),
-          ),
-        );
-      }
+      setState(() {
+        _desktopPreviewRevision++;
+        if (!_isDesktopCoder(context)) {
+          _mobileCoderTab = 2;
+        }
+      });
     } catch (error) {
       if (!mounted) return;
 
@@ -2644,8 +2636,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     }
   }
 
-
-  Future<void> _openPreviewInPane() => _openPreview(embedded: true);
+  Future<void> _openPreviewInPane() => _openPreview();
 
   Widget _buildDesktopWorkspace(
     AppPalette palette,
@@ -3368,7 +3359,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
                     child: Transform.scale(
                       scale: _previewZoom,
                       alignment: Alignment.topCenter,
-                      child: CoderPreviewScreen(
+                      child: _CoderPreviewSurface(
                         key: ValueKey('${previewState.url}-$_desktopPreviewRevision'),
                         previewUrl: previewState.url!,
                         projectName: widget.projectName,
@@ -3866,20 +3857,32 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
     );
   }
 
-  Widget _buildMobilePreviewWorkspace(CoderPreviewState previewState) => Center(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 560),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: CoderPreviewCard(
-          ready: previewState.ready,
-          openingPreview: _openingPreview,
-          message: previewState.message,
-          onOpen: _openPreview,
+  Widget _buildMobilePreviewWorkspace(CoderPreviewState previewState) {
+    final url = previewState.url;
+    if (previewState.ready && url != null && url.isNotEmpty) {
+      return _CoderPreviewSurface(
+        key: ValueKey('$url-$_desktopPreviewRevision'),
+        previewUrl: url,
+        projectName: widget.projectName,
+        embedded: true,
+      );
+    }
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: __CoderPreviewCard(
+            ready: previewState.ready,
+            openingPreview: _openingPreview,
+            message: previewState.message,
+            onOpen: _openPreview,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -4496,7 +4499,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
 
                                                 return desktop
                                                     ? const SizedBox.shrink()
-                                                    : CoderPreviewCard(
+                                                    : _CoderPreviewCard(
                                                         ready:
                                                             previewState.ready,
                                                         openingPreview:
@@ -5374,8 +5377,8 @@ class _CoderCheckerboardPainter extends CustomPainter {
 // Preview integrado en Coder Chat: tarjeta móvil, WebView, carga y diagnóstico.
 // -----------------------------------------------------------------------------
 
-class CoderPreviewCard extends StatelessWidget {
-  const CoderPreviewCard({
+class _CoderPreviewCard extends StatelessWidget {
+  const _CoderPreviewCard({
     super.key,
     required this.ready,
     required this.onOpen,
@@ -5518,8 +5521,8 @@ class CoderPreviewCard extends StatelessWidget {
   }
 }
 
-class CoderPreviewScreen extends StatefulWidget {
-  const CoderPreviewScreen({
+class _CoderPreviewSurface extends StatefulWidget {
+  const _CoderPreviewSurface({
     super.key,
     required this.previewUrl,
     required this.projectName,
@@ -5531,7 +5534,7 @@ class CoderPreviewScreen extends StatefulWidget {
   final bool embedded;
 
   @override
-  State<CoderPreviewScreen> createState() => _CoderPreviewScreenState();
+  State<_CoderPreviewSurface> createState() => __CoderPreviewSurfaceState();
 }
 
 class _LottiePreviewLoader extends StatelessWidget {
@@ -5582,7 +5585,7 @@ class _LottiePreviewLoader extends StatelessWidget {
   }
 }
 
-class _CoderPreviewScreenState extends State<CoderPreviewScreen> {
+class __CoderPreviewSurfaceState extends State<_CoderPreviewSurface> {
   late final WebViewController _controller;
 
   int _progress = 0;
