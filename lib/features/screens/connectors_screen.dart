@@ -198,21 +198,21 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
   String _consentNotice(String provider) {
     switch (provider) {
       case 'google':
-        return 'Numination solicitará acceso de solo lectura a tus correos de Gmail, archivos de Google Drive y eventos del Calendario. Te recomendamos verificar los permisos directamente en la ventana de Google antes de aceptar.';
+        return 'Numination podrá leer y enviar correos de Gmail, consultar archivos de Google Drive y eventos del Calendario. Revisa todos los permisos que Google muestre antes de aceptar.';
       case 'microsoft':
-        return 'Numination solicitará acceso de solo lectura a Outlook, tu calendario y documentos en OneDrive. Comprueba los permisos de Microsoft antes de aceptar.';
+        return 'Numination podrá leer y enviar correos de Outlook, consultar tu calendario y leer archivos de OneDrive. Revisa los permisos que Microsoft muestre antes de aceptar.';
       case 'github':
-        return 'GitHub podría solicitar permisos amplios de repositorio (alcance repo) para acceder a tu código privado. Revisa cuidadosamente los alcances y conecta únicamente cuentas confiables.';
+        return 'Numination solicitará el alcance repo de GitHub, que puede permitir leer y modificar repositorios privados y públicos. Revisa cuidadosamente los permisos antes de autorizar.';
       case 'notion':
         return 'Numination solicitará acceso al espacio de trabajo y contenido de Notion que decidas autorizar.';
       case 'figma':
-        return 'Revisa los permisos que Figma solicita para acceder de forma segura a tus diseños, archivos y comentarios.';
+        return 'Numination podrá consultar diseños, archivos y versiones, y publicar comentarios cuando confirmes una acción que lo requiera. Revisa los permisos que Figma muestre antes de autorizar.';
       case 'vercel':
         return 'Comprueba los permisos solicitados para visualizar tus proyectos, despliegues y ajustes en Vercel.';
       case 'supabase':
         return 'Revisa con atención los permisos solicitados sobre tus bases de datos y recursos en Supabase antes de autorizar.';
       case 'linear':
-        return 'Comprueba los permisos solicitados para acceder a las incidencias, proyectos y equipos de Linear.';
+        return 'Numination podrá consultar y modificar incidencias y proyectos de Linear. Revisa y confirma los permisos de lectura y escritura que Linear muestre.';
       default:
         return 'Numination solicitará acceso al contenido del servicio que autorices. Revisa los permisos antes de continuar.';
     }
