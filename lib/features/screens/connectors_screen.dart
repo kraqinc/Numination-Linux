@@ -77,7 +77,7 @@ class _ConnectorsScreenState extends ConsumerState<ConnectorsScreen>
       });
     }
     try {
-      final response = await ApiClient.get('/integrations');
+      final response = await ApiClient.getFresh('/integrations');
       final decoded = ApiClient.decode(response) as Map<String, dynamic>;
       final providers = (decoded['providers'] as List? ?? const [])
           .whereType()
