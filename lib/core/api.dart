@@ -303,6 +303,13 @@ class ApiClient {
     );
   }
 
+  /// Fuerza una consulta nueva cuando una integración puede haber cambiado
+  /// fuera de esta sesión, por ejemplo al volver del flujo OAuth.
+  static Future<http.Response> getFresh(String path) {
+    _moduleGetCache.remove(path.split('?').first);
+    return get(path);
+  }
+
   static Future<http.Response> get(String path) {
     if (!_moduleGetCacheablePaths.contains(path)) {
       return _send(
